@@ -88,23 +88,47 @@
   $$('input[type=tel]').forEach(maskPhone);
   const phoneOk = inp => inp.value.replace(/\D/g, '').length === 11;
 
-  // демо-отправка: проверка полей и понятный ответ
-  function fakeSend(form, note, okText) {
+  // отправка заявки: проверка полей; на сервере — POST в api/index.php?a=lead, в демо — только ответ
+  // extra: { source, summary, attach (data:image/jpeg…) }
+  function fakeSend(form, note, okText, extra) {
     const ph = form.elements.phone, ok = form.elements.ok;
     note.className = 'form-note';
     if (ph && !phoneOk(ph)) { ph.closest('.fld').classList.add('bad'); note.textContent = 'Укажите телефон полностью.'; note.classList.add('err'); ph.focus(); return false; }
     if (ok && !ok.checked) { note.textContent = 'Нужно согласие на обработку данных.'; note.classList.add('err'); return false; }
     if (ph) ph.closest('.fld').classList.remove('bad');
+    if (window.SP && SP.SERVER) { sendLead(form, note, extra || {}); return true; }
     note.textContent = okText || 'Спасибо! На готовом сайте заявка сразу придёт менеджеру на почту и в мессенджер. В демо она никуда не отправляется.';
     note.classList.add('ok');
     return true;
+  }
+  async function sendLead(form, note, extra) {
+    const el = n => form.elements[n], btn = form.querySelector('[type=submit]');
+    const data = {
+      source: extra.source || form.dataset.lead || form.dataset.source || document.title.split(' — ')[0],
+      name: el('name') ? el('name').value : '', phone: el('phone') ? el('phone').value : '',
+      comment: [el('comment') && el('comment').value, el('addr') && !el('addr').closest('[hidden]') && el('addr').value ? 'Адрес: ' + el('addr').value : ''].filter(Boolean).join('\n'),
+      summary: extra.summary || '', attach: extra.attach || '', page: location.pathname + location.search,
+    };
+    note.className = 'form-note'; note.textContent = 'Отправляем…';
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch('api/index.php?a=lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || '');
+      note.textContent = extra.okText || 'Спасибо! Заявка отправлена. Менеджер перезвонит в рабочее время: Пн–Сб с 8:00 до 18:00.';
+      note.classList.add('ok');
+      form.reset();
+    } catch (e) {
+      note.textContent = (e.message || 'Не удалось отправить.') + ' Попробуйте ещё раз или позвоните: ' + (SP.SETTINGS ? SP.SETTINGS.PHONE : '+7 988 333-64-00') + '.';
+      note.classList.add('err');
+    } finally { if (btn) btn.disabled = false; }
   }
   $$('form[data-lead]').forEach(f => f.addEventListener('submit', e => { e.preventDefault(); fakeSend(f, $('.form-note', f)); }));
 
   // ---------- модальное окно ----------
   const modal = $('#modal');
-  let lastFocus = null, onSent = null;
-  function openModal({ title, text, summary, button, comment, sent } = {}) {
+  let lastFocus = null, onSent = null, mExtra = {};
+  function openModal({ title, text, summary, button, comment, sent, attach } = {}) {
     if (!modal) return;
     lastFocus = document.activeElement;
     $('#mTitle').textContent = title || 'Заявка';
@@ -115,6 +139,7 @@
     $('#mSubmit').textContent = button || 'Отправить';
     $('#mNote').textContent = ''; $('#mNote').className = 'form-note';
     onSent = sent || null;
+    mExtra = { source: title || 'Заявка', summary: summary || '', attach };
     modal.classList.add('on');
     setTimeout(() => modal.querySelector('input[name=name]').focus(), 30);
   }
@@ -123,7 +148,9 @@
     modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) closeModal(); });
     $('#mForm').addEventListener('submit', e => {
       e.preventDefault();
-      if (fakeSend(e.target, $('#mNote'))) { if (onSent) onSent(); }
+      let att = '';
+      try { att = typeof mExtra.attach === 'function' ? mExtra.attach() : (mExtra.attach || ''); } catch (er) { att = ''; }
+      if (fakeSend(e.target, $('#mNote'), null, { source: mExtra.source, summary: mExtra.summary, attach: att })) { if (onSent) onSent(); }
     });
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); setMenu(false); closeLight(); body.classList.remove('filters-open'); } });
@@ -252,7 +279,9 @@
       <button class="btn btn-main" type="submit">Отправить вопрос</button><p class="form-note"></p></form></div>`;
     UI.maskPhone(box.querySelector('input[type=tel]'));
     box.querySelectorAll('.ask-q .chip').forEach(c => c.addEventListener('click', () => { c.classList.toggle('on'); }));
-    box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); fakeSend(e.target, box.querySelector('.form-note'), 'Вопрос отправлен! На готовом сайте он сразу придёт менеджеру в MAX и на почту. В демо он никуда не уходит.'); });
+    box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const f = e.target, qs = [...box.querySelectorAll('.ask-q .chip.on')].map(c => c.textContent);
+      fakeSend(f, box.querySelector('.form-note'), 'Вопрос отправлен! На готовом сайте он сразу придёт менеджеру в MAX и на почту. В демо он никуда не уходит.',
+        { source: 'Вопрос с сайта', summary: (f.elements.m2.value ? 'Нужно ' + f.elements.m2.value + ' м²' : '') + (qs.length ? (f.elements.m2.value ? '\n' : '') + qs.join('\n') : ''), okText: 'Вопрос отправлен! Менеджер ответит в рабочее время.' }); });
   });
 })();
 

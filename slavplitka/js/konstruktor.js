@@ -344,7 +344,7 @@
   $('#kbLead').addEventListener('click', () => {
     const { p, h, pr, qty } = price();
     openModal({ title: 'Отправить расчёт', text: 'Менеджер проверит наличие, посчитает доставку и перезвонит.', button: 'Отправить расчёт', comment: true,
-      summary: `${p.name}, ${SP.PATTERNS[st.pattern] ? SP.PATTERNS[st.pattern].toLowerCase() + ', ' : ''}${SP.colorById(st.color).name.toLowerCase()}${h ? ', ' + SP.SURFACES[st.surface].toLowerCase() + ' слой, ' + h + ' мм' : ''}\n${p.onRequest ? qty + ' м², цену рассчитает менеджер' : qty + ' м² × ' + SP.money(pr) + ' ₽ = ' + SP.money(pr * qty) + ' ₽'}\nКартинка двора будет приложена к заявке.` });
+      summary: `${p.name}, ${SP.PATTERNS[st.pattern] ? SP.PATTERNS[st.pattern].toLowerCase() + ', ' : ''}${SP.colorById(st.color).name.toLowerCase()}${h ? ', ' + SP.SURFACES[st.surface].toLowerCase() + ' слой, ' + h + ' мм' : ''}\n${p.onRequest ? qty + ' м², цену рассчитает менеджер' : qty + ' м² × ' + SP.money(pr) + ' ₽ = ' + SP.money(pr * qty) + ' ₽'}\nКартинка двора будет приложена к заявке.`, attach: () => kb.snapshot(1400) });
   });
   $('#kbSave').addEventListener('click', () => { const a = document.createElement('a'); a.href = kb.snapshot(1800); a.download = 'dvor-' + st.id + '.jpg'; a.click(); });
 

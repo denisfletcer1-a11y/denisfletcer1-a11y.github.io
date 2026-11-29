@@ -42,7 +42,16 @@
   }));
   $('#order').addEventListener('submit', e => {
     e.preventDefault();
-    if (fakeSend(e.target, $('#orderNote'), 'Заказ принят! На готовом сайте он сразу придёт менеджеру, а вам — SMS с номером заказа. В демо заказ никуда не отправляется.')) {}
+    let total = 0;
+    const lines = cart.items().map(it => {
+      const p = SP.byId(it.id); if (!p) return '';
+      const unit = p.unit === 'м²' ? 'м²' : 'шт', sum = it.price * it.qty; total += sum;
+      return `${p.name}, ${SP.colorById(it.c).name.toLowerCase()}${p.prices ? ', ' + SP.SURFACES[it.s].toLowerCase() + ' слой' : ''}, ${it.h} мм — ${it.qty} ${unit} × ${SP.money(it.price)} ₽ = ${SP.money(sum)} ₽`;
+    }).filter(Boolean);
+    const pick = (document.querySelector('input[name=how]:checked') || {}).value === 'pickup';
+    const summary = lines.join('\n') + `\nИтого по прайсу: ${SP.money(total)} ₽\n${pick ? 'Самовывоз' : 'Доставка'}`;
+    if (fakeSend(e.target, $('#orderNote'), 'Заказ принят! На готовом сайте он сразу придёт менеджеру, а вам — SMS с номером заказа. В демо заказ никуда не отправляется.',
+      { source: 'Заказ из корзины', summary, okText: 'Заказ принят! Менеджер перезвонит, чтобы подтвердить наличие, доставку и оплату.' }) && SP.SERVER) { cart.clear && cart.clear(); }
   });
   render();
 })();

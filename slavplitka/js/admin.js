@@ -13,7 +13,29 @@
   const GM = ['Однотонный', 'Колормикс'];
 
   function toast(t) { const el = $('#admToast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+  // ---------- сервер (PHP): если api/index.php отвечает, всё хранится там; иначе — демо в этом браузере ----------
+  const API = 'api/index.php';
+  let SERVER = false, CSRF = '', SERVER_LOGIN = '';
+  async function api(a, body) {
+    let r, j;
+    try {
+      r = await fetch(API + '?a=' + a, body ? { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF': CSRF }, body: JSON.stringify(body) } : { credentials: 'same-origin' });
+      j = await r.json();
+    } catch (e) { throw new Error('Нет связи с сервером. Проверьте интернет и повторите.'); }
+    if (r.status === 401 && a !== 'login' && a !== 'passwd') { toast('Время входа истекло — войдите снова'); setTimeout(() => location.reload(), 1600); }
+    if (!j || !j.ok) throw new Error((j && j.error) || 'Ошибка на сервере');
+    return j;
+  }
+  let saving = null, again = false;
+  function pushServer() {
+    if (saving) { again = true; return; }
+    saving = api('save', { adm: ADM })
+      .then(j => { if (!again) { ADM.edits = j.adm.edits || {}; ADM.added = j.adm.added || []; ADM.settings = j.adm.settings || null; } })
+      .catch(e => toast('Не сохранилось: ' + e.message))
+      .finally(() => { saving = null; if (again) { again = false; pushServer(); } });
+  }
   function save() {
+    if (SERVER) { pushServer(); return true; }
     try { localStorage.setItem(KEY, JSON.stringify(ADM)); return true; }
     catch (e) { toast('В демо закончилось место для фото в браузере. В рабочей версии ограничения нет.'); return false; }
   }
@@ -32,10 +54,60 @@
   }
 
   // ---------- вход ----------
+  // Пароль хранится не открытым текстом, а как хэш с солью.
+  // В демо — в localStorage этого браузера; в рабочей версии — на сервере (password_hash в PHP).
+  const AUTH_KEY = 'sp-admin-auth';
+  const DEF_AUTH = { login: 'admin', pass: 'demo' };
+  function readAuth() { try { return JSON.parse(localStorage.getItem(AUTH_KEY)) || null; } catch (e) { return null; } }
+  function fnv(str) { // запасной хэш, если нет crypto.subtle (страница открыта с диска)
+    let h1 = 0x811c9dc5, h2 = 0x01000193;
+    for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 ^ c, 2246822507); }
+    return 'f' + (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
+  }
+  async function hashPass(pass, salt) {
+    const str = salt + '|' + pass;
+    try {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (e) {}
+    return fnv(str);
+  }
+  async function checkAuth(login, pass) {
+    const a = readAuth();
+    if (!a) return login === DEF_AUTH.login && pass === DEF_AUTH.pass;
+    return login === a.login && (await hashPass(pass, a.salt)) === a.hash;
+  }
+  const curLogin = () => SERVER ? SERVER_LOGIN : (readAuth() || DEF_AUTH).login;
   const logged = () => { try { return sessionStorage.getItem('sp-adm-in') === '1'; } catch (e) { return false; } };
   function enter() { $('#admLogin').hidden = true; $('#adm').hidden = false; renderList(); }
-  $('#admLoginForm').addEventListener('submit', e => { e.preventDefault(); try { sessionStorage.setItem('sp-adm-in', '1'); } catch (er) {} enter(); });
-  $('#admOut').addEventListener('click', () => { try { sessionStorage.removeItem('sp-adm-in'); } catch (e) {} location.reload(); });
+  if (readAuth()) { // свой пароль уже задан — убираем демо-подсказку и автозаполнение
+    const lf = $('#admLoginForm'); lf.elements.login.value = ''; lf.elements.pass.value = '';
+    $('#admLoginNote').textContent = 'Забыли пароль? Напишите разработчику — он сбросит пароль.';
+  }
+  $('#admLoginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, err = $('#admLoginErr');
+    if (SERVER) {
+      const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+      try {
+        const j = await api('login', { login: f.elements.login.value.trim(), pass: f.elements.pass.value });
+        CSRF = j.csrf; SERVER_LOGIN = j.login; err.hidden = true; enter(); loadLeadsBadge();
+      } catch (er) { err.textContent = er.message; err.hidden = false; f.elements.pass.value = ''; f.elements.pass.focus(); }
+      btn.disabled = false;
+      return;
+    }
+    if (!(await checkAuth(f.elements.login.value.trim(), f.elements.pass.value))) { err.hidden = false; f.elements.pass.value = ''; f.elements.pass.focus(); return; }
+    err.hidden = true;
+    try { sessionStorage.setItem('sp-adm-in', '1'); } catch (er) {}
+    enter();
+  });
+  $('#admOut').addEventListener('click', async () => {
+    if (SERVER) { try { await api('logout', {}); } catch (e) {} }
+    try { sessionStorage.removeItem('sp-adm-in'); } catch (e) {}
+    location.reload();
+  });
 
   // ---------- разделы ----------
   function show(sec) {
@@ -47,6 +119,8 @@
     if (b.dataset.sec === 'new') return openEdit(null);
     if (b.dataset.sec === 'products') renderList();
     if (b.dataset.sec === 'settings') fillSettings();
+    if (b.dataset.sec === 'access') fillAccess();
+    if (b.dataset.sec === 'leads') loadLeads();
     if (b.dataset.sec === 'prices') $('#prDate').value = (ADM.settings && ADM.settings.PRICE_DATE) || SP.PRICE_DATE;
     show(b.dataset.sec);
   }));
@@ -310,9 +384,97 @@
   });
   $('#admReset').addEventListener('click', () => {
     if (!confirm('Вернуть все товары, цены и контакты к исходным? Добавленные товары и загруженные фото удалятся.')) return;
+    if (SERVER) {
+      api('save', { adm: { edits: {}, added: [], settings: null } }).then(() => location.reload()).catch(e => toast('Не получилось: ' + e.message));
+      return;
+    }
     try { localStorage.removeItem(KEY); } catch (e) {}
     location.reload();
   });
 
-  if (logged()) enter();
+  // ---------- заявки (только на сервере) ----------
+  const ST = { new: 'Новая', work: 'В работе', done: 'Готово' };
+  const fmtDate = s => { const m = /^\d{4}-(\d\d)-(\d\d) (\d\d:\d\d)/.exec(s || ''); return m ? `${m[2]}.${m[1]} ${m[3]}` : esc(s); };
+  function leadsBadge(n) { const b = $('.adm-nav [data-sec=leads]'); b.textContent = 'Заявки' + (n ? ` (${n})` : ''); }
+  async function loadLeads() {
+    if (!SERVER) return;
+    const host = $('#leadsLive');
+    host.innerHTML = '<p class="adm-note">Загружаем заявки…</p>';
+    try {
+      const j = await api('leads');
+      leadsBadge(j.new);
+      if (!j.leads.length) { host.innerHTML = '<div class="adm-card"><p>Заявок пока нет. Как только покупатель отправит форму на сайте, она появится здесь и придёт вам на почту.</p></div>'; return; }
+      host.innerHTML = `<div class="adm-table-wrap"><table class="adm-table adm-leads"><thead><tr><th>Дата</th><th>Откуда</th><th>Покупатель</th><th>Что выбрал</th><th>Статус</th><th></th></tr></thead><tbody>` +
+        j.leads.map(l => `<tr data-id="${l.id}" class="st-${esc(l.status)}">
+          <td>${fmtDate(l.created)}</td>
+          <td>${esc(l.source)}</td>
+          <td><b>${esc(l.name || '—')}</b><br><a href="tel:${esc(l.phone.replace(/[^\d+]/g, ''))}">${esc(l.phone)}</a></td>
+          <td class="adm-lead-txt">${esc(l.summary)}${l.comment ? `<br><i>${esc(l.comment)}</i>` : ''}${l.file ? `<br><a href="${API}?a=file&id=${l.id}" target="_blank" rel="noopener">Фото к заявке ↗</a>` : ''}</td>
+          <td><select data-act="st" aria-label="Статус">${Object.entries(ST).map(([k, v]) => `<option value="${k}" ${l.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+          <td><button class="adm-x" type="button" data-act="del" title="Удалить заявку">×</button></td></tr>`).join('') + '</tbody></table></div>';
+    } catch (e) { host.innerHTML = `<p class="adm-err">${esc(e.message)}</p>`; }
+  }
+  $('#leadsLive').addEventListener('change', async e => {
+    const tr = e.target.closest('tr[data-id]'); if (!tr || e.target.dataset.act !== 'st') return;
+    try { await api('lead_set', { id: +tr.dataset.id, status: e.target.value }); tr.className = 'st-' + e.target.value; toast('Статус изменён'); loadLeadsBadge(); }
+    catch (er) { toast(er.message); }
+  });
+  $('#leadsLive').addEventListener('click', async e => {
+    const b = e.target.closest('[data-act=del]'); if (!b) return;
+    const tr = b.closest('tr[data-id]');
+    if (!confirm('Удалить эту заявку? Восстановить её будет нельзя.')) return;
+    try { await api('lead_set', { id: +tr.dataset.id, delete: true }); tr.remove(); toast('Заявка удалена'); loadLeadsBadge(); }
+    catch (er) { toast(er.message); }
+  });
+  async function loadLeadsBadge() { try { leadsBadge((await api('leads')).new); } catch (e) {} }
+
+  // ---------- логин и пароль ----------
+  function fillAccess() {
+    const f = $('#accForm'); f.reset(); f.elements.login.value = curLogin(); $('#accErr').hidden = true;
+  }
+  $('#accShow').addEventListener('change', e => { ['cur', 'pass', 'pass2'].forEach(n => { $('#accForm').elements[n].type = e.target.checked ? 'text' : 'password'; }); });
+  $('#accForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, err = $('#accErr'), fail = t => { err.textContent = t; err.hidden = false; };
+    const cur = f.elements.cur.value, login = f.elements.login.value.trim(), pass = f.elements.pass.value, pass2 = f.elements.pass2.value;
+    if (!SERVER && !(await checkAuth(curLogin(), cur))) return fail('Текущий пароль введён неверно.');
+    if (login.length < 3) return fail('Логин — не короче 3 символов.');
+    if (/\s/.test(login)) return fail('В логине не должно быть пробелов.');
+    if (pass || pass2) {
+      if (pass.length < 8) return fail('Новый пароль — не меньше 8 символов.');
+      if (pass !== pass2) return fail('Новые пароли не совпадают. Введите одинаково в обоих полях.');
+    }
+    if (SERVER) {
+      try { const j = await api('passwd', { cur, login, pass }); SERVER_LOGIN = j.login; }
+      catch (er) { return fail(er.message); }
+      err.hidden = true; f.reset(); f.elements.login.value = login;
+      toast(pass ? 'Логин и пароль сохранены' : 'Логин сохранён');
+      return;
+    }
+    const newPass = pass || cur;
+    const salt = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
+    const rec = { login, salt, hash: await hashPass(newPass, salt), changed: new Date().toISOString() };
+    try { localStorage.setItem(AUTH_KEY, JSON.stringify(rec)); } catch (er) { return fail('Не удалось сохранить. Попробуйте ещё раз.'); }
+    err.hidden = true; f.reset(); f.elements.login.value = login;
+    toast(pass ? 'Логин и пароль сохранены' : 'Логин сохранён');
+  });
+
+  // ---------- старт: проверяем, есть ли сервер ----------
+  (async () => {
+    try {
+      const r = await fetch(API + '?a=me', { credentials: 'same-origin' });
+      const j = await r.json();
+      if (j && j.server) {
+        SERVER = true; CSRF = j.csrf; SERVER_LOGIN = j.login || '';
+        document.body.classList.add('adm-server');
+        const d = $('.adm-demo'); if (d) d.remove();
+        $('#leadsDemo').remove(); $('#leadsLive').hidden = false;
+        const lf = $('#admLoginForm'); lf.elements.login.value = ''; lf.elements.pass.value = '';
+        $('#admLoginNote').textContent = 'Забыли пароль? Напишите разработчику — он сбросит пароль.';
+        if (j.logged) { enter(); loadLeadsBadge(); }
+        return;
+      }
+    } catch (e) { /* сервера нет — демо */ }
+    if (logged()) enter();
+  })();
 })();

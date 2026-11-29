@@ -887,6 +887,12 @@ body.has-cookie .float-call { bottom: calc(var(--ck-h, 0px) + 16px); }
 .adm textarea { resize: vertical; }
 .adm input:focus, .adm select:focus, .adm textarea:focus { outline: 2px solid rgba(160, 82, 45, .35); border-color: var(--acc); }
 .adm-note { font-size: 12.5px; color: var(--ink2); margin: 0; }
+.adm-leads td { vertical-align: top; }
+.adm-lead-txt { white-space: pre-line; min-width: 220px; }
+.adm-leads tr.st-new td:first-child { box-shadow: inset 3px 0 0 var(--acc); font-weight: 600; }
+.adm-leads tr.st-done { opacity: .6; }
+.adm-leads select { min-width: 110px; }
+.adm-err { font-size: 13.5px; color: #a3321b; background: #fbebe7; border-radius: 8px; padding: 8px 11px; margin: 0; }
 .adm { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
 .adm-side { background: #2b201a; color: #f3e9df; padding: 22px 16px; display: flex; flex-direction: column; gap: 18px; position: sticky; top: 0; height: 100vh; }
 .adm-side .adm-brand b { color: #fff; }

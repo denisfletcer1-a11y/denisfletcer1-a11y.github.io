@@ -1,0 +1,4 @@
+# Снаружи доступен только index.php; config.php и образец не отдаются никогда
+<FilesMatch "^(config|config\.sample)\.php$">
+  Require all denied
+</FilesMatch>

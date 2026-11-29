@@ -349,7 +349,7 @@
     const p = prod(), h = SP.heightsOf(p)[0], pr = SP.priceOf(p, h, st.surface, st.color);
     const area = img ? Math.round(fit.area()) : 0;
     openModal({ title: 'Отправить фото с плиткой', text: 'Менеджер посмотрит фото, уточнит размеры и пришлёт точный расчёт.', button: 'Отправить', comment: true,
-      summary: `${p.name}, ${SP.PATTERNS[st.pattern].toLowerCase()}, ${SP.colorById(st.color).name.toLowerCase()}, ${h} мм\n${area ? 'Участок ≈ ' + area + ' м² → ≈ ' + SP.money(pr * Math.ceil(area * 1.05)) + ' ₽ по прайсу\n' : ''}Фото с плиткой будет приложено к заявке.` });
+      summary: `${p.name}, ${SP.PATTERNS[st.pattern].toLowerCase()}, ${SP.colorById(st.color).name.toLowerCase()}, ${h} мм\n${area ? 'Участок ≈ ' + area + ' м² → ≈ ' + SP.money(pr * Math.ceil(area * 1.05)) + ' ₽ по прайсу\n' : ''}Фото с плиткой будет приложено к заявке.`, attach: () => (img ? fit.snapshot(1600) : '') });
   });
   paint();
   setMode('ai');
