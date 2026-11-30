@@ -5,7 +5,6 @@
   const CONTACT = {
     telegram: { href: 'https://t.me/DenFlu', label: '@DenFlu' },
     max: { href: 'https://max.ru/u/f9LHodD0cOI0EsaInEgk8rMxWBuimTsKvODJ9acHT4zFiZLgwovHHOmH7Xc', label: 'Написать в MAX' },
-    whatsapp: { href: '', label: '' },
     phone: { href: 'tel:+79956133519', label: '+7 (995) 613-35-19' },
     vk: { href: 'https://vk.ru/d.fletcher', label: 'vk.ru/d.fletcher' },
   };
@@ -64,6 +63,15 @@
         v.pause();
       }
     }, { threshold: 0.15 }).observe(v);
+  });
+
+  // «Ещё работы»
+  const moreBtn = document.getElementById('moreBtn'), moreGrid = document.getElementById('moreGrid');
+  if (moreBtn && moreGrid) moreBtn.addEventListener('click', () => {
+    const open = moreGrid.hidden;
+    moreGrid.hidden = !open;
+    moreBtn.setAttribute('aria-expanded', String(open));
+    moreBtn.textContent = open ? 'Скрыть' : 'Показать ещё 9';
   });
 
   // мягкое свечение за курсором и наклон превью работ
