@@ -29,8 +29,10 @@
   let saving = null, again = false;
   function pushServer() {
     if (saving) { again = true; return; }
-    saving = api('save', { adm: ADM })
-      .then(j => { if (!again) { ADM.edits = j.adm.edits || {}; ADM.added = j.adm.added || []; ADM.settings = j.adm.settings || null; } })
+    // тексты и картинки страниц правятся на самом сайте — их не отправляем, чтобы не затереть
+    const { texts, imgs, ...mine } = ADM;
+    saving = api('save', { adm: mine })
+      .then(j => { if (!again) ['edits', 'added', 'settings', 'theme', 'pages', 'colors'].forEach(k => { ADM[k] = j.adm[k]; }); })
       .catch(e => toast('Не сохранилось: ' + e.message))
       .finally(() => { saving = null; if (again) { again = false; pushServer(); } });
   }
@@ -116,6 +118,7 @@
     window.scrollTo(0, 0);
   }
   $$('.adm-nav button').forEach(b => b.addEventListener('click', () => {
+    if (!b.dataset.sec) return;
     if (b.dataset.sec === 'new') return openEdit(null);
     if (b.dataset.sec === 'products') renderList();
     if (b.dataset.sec === 'settings') fillSettings();
@@ -458,6 +461,9 @@
     err.hidden = true; f.reset(); f.elements.login.value = login;
     toast(pass ? 'Логин и пароль сохранены' : 'Логин сохранён');
   });
+
+  // для разделов «Цвета плитки», «Страницы и документы», «Оформление» (js/admin-cms.js)
+  window.ADM_CTX = { ADM, save, toast, show, esc, SP, server: () => SERVER };
 
   // ---------- старт: проверяем, есть ли сервер ----------
   (async () => {

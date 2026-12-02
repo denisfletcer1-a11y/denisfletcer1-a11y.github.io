@@ -6,7 +6,7 @@
 <title>Управление сайтом — Славянская плитка</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css?v=1129065506">
+<link rel="stylesheet" href="css/styles.css?v=1202105949">
 </head>
 <body class="adm-body">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -54,9 +54,13 @@
   <aside class="adm-side">
     <div class="adm-brand"><svg viewBox="0 0 64 54" aria-hidden="true"><path d="M32 4 58 15 32 26 6 15z" fill="#c4825f"/><path d="M6 15 32 26v24L6 39z" fill="#9a5132"/><path d="M58 15 32 26v24l26-11z" fill="#7a3b22"/></svg><span><b>Славянская плитка</b><small>Управление сайтом</small></span></div>
     <nav class="adm-nav">
+      <button type="button" class="adm-edit-site" id="admEditSite">✎ Править страницы сайта</button>
       <button type="button" data-sec="products" class="on">Товары</button>
       <button type="button" data-sec="new">Добавить товар</button>
       <button type="button" data-sec="prices">Изменить цены</button>
+      <button type="button" data-sec="colors">Цвета плитки</button>
+      <button type="button" data-sec="pages">Страницы и документы</button>
+      <button type="button" data-sec="theme">Оформление</button>
       <button type="button" data-sec="settings">Контакты</button>
       <button type="button" data-sec="leads">Заявки</button>
       <button type="button" data-sec="access">Логин и пароль</button>
@@ -94,6 +98,55 @@
         <div class="adm-actions"><button class="btn btn-main" type="button" id="prApply">Применить</button></div>
         <p class="adm-note" id="prNote"></p>
       </div>
+    </section>
+
+    <section class="adm-sec" id="sec-colors">
+      <div class="adm-head"><h1>Цвета плитки</h1></div>
+      <div class="adm-card"><p>Цвета, которые есть у плитки на сайте: в каталоге, карточке товара и конструкторе двора. Измените название, образец цвета или фото поверхности — или добавьте новый цвет. Какие цвета показывать у конкретного товара, отмечается в карточке товара.</p></div>
+      <div class="adm-table-wrap"><table class="adm-table adm-colors-t" id="clrTable"></table></div>
+      <div class="adm-card">
+        <h3>Новый цвет</h3>
+        <div class="adm-row">
+          <label>Название<input id="clrName" placeholder="Например: Туман"></label>
+          <label>Образец цвета<input type="color" id="clrHex" value="#8a8580"></label>
+          <label>Цена как у группы<select id="clrGroup"></select></label>
+        </div>
+        <div class="adm-actions"><button class="btn btn-main" type="button" id="clrAdd">Добавить цвет</button></div>
+      </div>
+    </section>
+
+    <section class="adm-sec" id="sec-pages">
+      <div class="adm-head"><h1>Страницы и документы</h1></div>
+      <div class="adm-card"><p>Здесь страницы, которые вы ведёте сами: услуги, документы, распродажа, отзывы, дилеры. Можно менять текст, добавлять фото и файлы (PDF, Word, Excel) и создавать новые страницы. Тексты остальных страниц сайта меняются кнопкой <b>«✎ Править страницы сайта»</b> вверху меню.</p></div>
+      <div id="pgList"></div>
+      <div class="adm-actions"><button class="btn btn-main" type="button" id="pgNew">+ Новая страница</button></div>
+    </section>
+
+    <section class="adm-sec" id="sec-page">
+      <div class="adm-head"><button class="adm-back" type="button" id="pgBack">← К списку страниц</button><h1 id="pgTitleH">Страница</h1></div>
+      <div id="pgEdit"></div>
+    </section>
+
+    <section class="adm-sec" id="sec-theme">
+      <div class="adm-head"><h1>Оформление</h1></div>
+      <div class="adm-card">
+        <h3>Цвета сайта</h3>
+        <div class="adm-row">
+          <label>Главный цвет: кнопки, ссылки, акценты<input type="color" id="thAcc"></label>
+          <label>Цвет фона страниц<input type="color" id="thBg"></label>
+        </div>
+        <div class="th-presets" id="thPresets"></div>
+        <div class="th-preview" id="thPreview"><span class="th-btn">Кнопка</span><a>Ссылка</a><i>Фон страницы</i></div>
+        <div class="adm-actions"><button class="btn btn-main" type="button" id="thSave">Сохранить оформление</button><button class="btn btn-line" type="button" id="thReset">Вернуть исходные цвета</button></div>
+      </div>
+      <div class="adm-card">
+        <h3>Переключатель «Новый сайт / Старый сайт»</h3>
+        <p>Полоска над шапкой сайта, чтобы покупатели могли перейти на старый сайт и обратно.</p>
+        <label class="adm-inline"><input type="checkbox" id="swOn"> Показывать переключатель</label>
+        <label>Адрес старого сайта<input id="swUrl" placeholder="https://slavplitka.ru/"></label>
+        <div class="adm-actions"><button class="btn btn-main" type="button" id="swSave">Сохранить</button></div>
+      </div>
+      <div class="adm-card"><h3>Фото и фоны</h3><p>Главное фото, фоны и картинки на страницах меняются прямо на сайте: нажмите <b>«✎ Править страницы сайта»</b>, затем на картинку или кнопку <b>«🖼 Сменить фон»</b>.</p></div>
     </section>
 
     <section class="adm-sec" id="sec-settings">
@@ -153,7 +206,9 @@
   </main>
 </div>
 <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
-<script src="js/data.js?v=1129065506"></script>
-<script src="js/admin.js?v=1129065506"></script>
+<script src="js/cms-pages.js?v=1202105949"></script>
+<script src="js/data.js?v=1202105949"></script>
+<script src="js/admin.js?v=1202105949"></script>
+<script src="js/admin-cms.js?v=1202105949"></script>
 </body>
 </html>

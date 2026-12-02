@@ -110,13 +110,34 @@ function saveImage(string $dataUrl, string $dir, string $urlPrefix): ?string {
     if (!is_file("$dir/$name")) file_put_contents("$dir/$name", $bin, LOCK_EX);
     return $urlPrefix . $name;
 }
-// все data:-картинки внутри правок → файлы в content/uploads, в JSON остаётся путь
+// документы: PDF, Word, Excel — проверяем по сигнатуре файла, не по названию
+function saveDoc(string $dataUrl): ?string {
+    if (!preg_match('#^data:([\w./+-]+);(?:name=([^;]*);)?base64,(.+)$#s', $dataUrl, $m)) return null;
+    $bin = base64_decode($m[3], true);
+    if ($bin === false || strlen($bin) > 20 * 1024 * 1024) return null;
+    $head = substr($bin, 0, 8);
+    if (strncmp($head, '%PDF', 4) === 0) $ext = 'pdf';
+    elseif (strncmp($head, "PK\x03\x04", 4) === 0) $ext = preg_match('/sheet|excel|xlsx/i', $m[1] . ($m[2] ?? '')) ? 'xlsx' : 'docx';
+    elseif (strncmp($head, "\xD0\xCF\x11\xE0", 4) === 0) $ext = preg_match('/excel|xls/i', $m[1] . ($m[2] ?? '')) ? 'xls' : 'doc';
+    else return null;
+    $dir = CONTENT . '/files';
+    if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    $base = preg_replace('/[^a-z0-9_-]+/i', '-', translit(urldecode((string)($m[2] ?? '')))) ?: 'document';
+    $name = trim(substr($base, 0, 50), '-') . '-' . substr(sha1($bin), 0, 8) . '.' . $ext;
+    if (!is_file("$dir/$name")) file_put_contents("$dir/$name", $bin, LOCK_EX);
+    return 'content/files/' . $name;
+}
+function translit(string $s): string {
+    $s = preg_replace('/\.[a-z0-9]{2,5}$/i', '', $s);
+    $map = ['а'=>'a','б'=>'b','в'=>'v','г'=>'g','д'=>'d','е'=>'e','ё'=>'e','ж'=>'zh','з'=>'z','и'=>'i','й'=>'j','к'=>'k','л'=>'l','м'=>'m','н'=>'n','о'=>'o','п'=>'p','р'=>'r','с'=>'s','т'=>'t','у'=>'u','ф'=>'f','х'=>'h','ц'=>'c','ч'=>'ch','ш'=>'sh','щ'=>'sch','ъ'=>'','ы'=>'y','ь'=>'','э'=>'e','ю'=>'yu','я'=>'ya'];
+    return strtr(mb_strtolower($s), $map);
+}
+// все data:-картинки и документы внутри правок → файлы в content/uploads и content/files, в JSON остаётся путь
 function extractImages(&$v): void {
     if (is_array($v)) { foreach ($v as &$x) extractImages($x); unset($x); return; }
-    if (is_string($v) && strncmp($v, 'data:image/', 11) === 0) {
-        $p = saveImage($v, CONTENT . '/uploads', 'content/uploads/');
-        $v = $p ?? '';
-    }
+    if (!is_string($v) || strncmp($v, 'data:', 5) !== 0) return;
+    if (strncmp($v, 'data:image/', 11) === 0) { $v = saveImage($v, CONTENT . '/uploads', 'content/uploads/') ?? ''; return; }
+    $v = saveDoc($v) ?? '';
 }
 
 function writeContent($adm): void {
@@ -252,13 +273,27 @@ try {
             $b = body();
             $adm = $b['adm'] ?? null;
             if (!is_array($adm)) fail('Нет данных');
+            // что не прислали — оставляем как есть (панель шлёт товары/оформление/страницы, правка на сайте — тексты и картинки)
+            $old = readContent();
+            foreach (['edits', 'added', 'settings', 'texts', 'imgs', 'theme', 'pages', 'colors'] as $k) if (!array_key_exists($k, $adm)) $adm[$k] = $old[$k] ?? null;
+            $obj = fn($k) => is_array($adm[$k] ?? null) && $adm[$k] ? $adm[$k] : new stdClass();
             $adm = [
-                'edits' => is_array($adm['edits'] ?? null) && $adm['edits'] ? $adm['edits'] : new stdClass(),
+                'edits' => $obj('edits'),
                 'added' => array_values(is_array($adm['added'] ?? null) ? $adm['added'] : []),
                 'settings' => is_array($adm['settings'] ?? null) ? $adm['settings'] : null,
+                'texts' => $obj('texts'),                 // правки текстов на страницах: ключ data-k → html
+                'imgs' => $obj('imgs'),                   // замена картинок и фонов: ключ → путь
+                'theme' => is_array($adm['theme'] ?? null) ? $adm['theme'] : null,
+                'pages' => is_array($adm['pages'] ?? null) ? array_values($adm['pages']) : null,
+                'colors' => is_array($adm['colors'] ?? null) ? $adm['colors'] : null,
             ];
-            extractImages($adm['edits']);
-            extractImages($adm['added']);
+            if (is_array($adm['colors'])) {
+                $adm['colors'] = [
+                    'edits' => is_array($adm['colors']['edits'] ?? null) && $adm['colors']['edits'] ? $adm['colors']['edits'] : new stdClass(),
+                    'added' => array_values(is_array($adm['colors']['added'] ?? null) ? $adm['colors']['added'] : []),
+                ];
+            }
+            foreach (['edits', 'added', 'imgs', 'pages', 'colors'] as $k) extractImages($adm[$k]);
             writeContent($adm);
             out(['ok' => true, 'adm' => $adm]);
 

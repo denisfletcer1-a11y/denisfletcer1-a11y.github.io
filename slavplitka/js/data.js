@@ -279,6 +279,10 @@
   if (SERVER) ADM = JSON.parse(JSON.stringify(window.SP_ADMIN || {}));
   else try { ADM = JSON.parse(localStorage.getItem('sp-admin') || 'null'); } catch (e) { ADM = null; }
   ADM = ADM || {};
+  // цвета плитки из панели: правки существующих (название, образец, фото поверхности, ценовая группа) и новые цвета
+  const CLR = ADM.colors || {};
+  Object.entries(CLR.edits || {}).forEach(([id, patch]) => { const c = COLORS.find(x => x.id === id); if (c) Object.assign(c, patch); });
+  (CLR.added || []).forEach(c => { if (c && c.id && !COLORS.some(x => x.id === c.id)) COLORS.push(Object.assign({ hex: ['#999999'], g: 0 }, c)); });
   (ADM.added || []).forEach(p => PRODUCTS.push(p));
   Object.entries(ADM.edits || {}).forEach(([id, patch]) => { const p = PRODUCTS.find(x => x.id === id); if (p) Object.assign(p, patch); });
   PRODUCTS.forEach(p => { if (p.photos && p.photos.length) p.photo = p.photos[0]; });
@@ -295,7 +299,77 @@
     document.querySelectorAll('.ftr li').forEach(li => { if (/Совхозная/.test(li.textContent)) li.textContent = 'Славянск-на-Кубани, ' + SET.ADDRESS; if (/^Пн/.test(li.textContent.trim())) li.textContent = SET.HOURS; });
   }
 
-  window.SP = { SERVER, SETTINGS: SET, ORIGINAL, ALL_PRODUCTS, ADMIN: ADM, COLORS, BASE_COLORS, look, SURFACES, PRODUCTS, CATS, PATTERNS, colorById, heightsOf, surfacesOf, colorsOf, priceOf, minPrice, weightM2, money,
+  // ---------- правки страниц из панели: тексты, картинки, оформление, меню ----------
+  const SAFE_TAGS = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, BR: 1, A: 1, SPAN: 1, SMALL: 1, SUP: 1, SUB: 1 };
+  const RICH_TAGS = { P: 1, UL: 1, OL: 1, LI: 1, H2: 1, H3: 1, BLOCKQUOTE: 1 };
+  function cleanHTML(html, rich) {
+    const t = document.createElement('template'); t.innerHTML = String(html || '');
+    (function walk(n) {
+      [...n.childNodes].forEach(c => {
+        if (c.nodeType === 1) {
+          if (!SAFE_TAGS[c.tagName] && !(rich && RICH_TAGS[c.tagName])) { walk(c); c.replaceWith(...c.childNodes); return; }
+          [...c.attributes].forEach(a => { if (!(c.tagName === 'A' && a.name === 'href' && /^(https?:|tel:|mailto:|[\w\-./?=&#%]+$)/i.test(a.value))) c.removeAttribute(a.name); });
+          if (c.tagName === 'A' && /^https?:/i.test(c.getAttribute('href') || '')) { c.setAttribute('target', '_blank'); c.setAttribute('rel', 'noopener'); }
+          walk(c);
+        } else if (c.nodeType !== 3) c.remove();
+      });
+    })(t.content);
+    return t.innerHTML;
+  }
+  function applyEdits(root) {
+    const TX = ADM.texts || {}, IM = ADM.imgs || {};
+    (root || document).querySelectorAll('[data-k]').forEach(el => {
+      const k = el.dataset.k;
+      if (el.tagName === 'IMG') { if (IM[k]) { el.src = IM[k]; el.removeAttribute('srcset'); } }
+      else if (k in TX) el.innerHTML = cleanHTML(TX[k]);
+    });
+    (root || document).querySelectorAll('[data-kbg]').forEach(el => { const u = IM[el.dataset.kbg]; if (u) el.style.backgroundImage = `url("${u.replace(/"/g, '')}")`; });
+  }
+  // оформление: главный цвет и фон (оттенки считаем сами)
+  function mix(hex, to, k) {
+    const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+    const a = h(hex), b = h(to);
+    return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join('');
+  }
+  const TH = ADM.theme || {}, okHex = v => /^#[0-9a-f]{6}$/i.test(v || '');
+  if (okHex(TH.acc)) {
+    const r = document.documentElement.style;
+    r.setProperty('--acc', TH.acc); r.setProperty('--acc-d', mix(TH.acc, '#000000', 0.18));
+    r.setProperty('--acc-l', mix(TH.acc, '#ffffff', 0.85)); r.setProperty('--acc-ll', mix(TH.acc, '#ffffff', 0.93));
+  }
+  if (okHex(TH.bg)) {
+    const r = document.documentElement.style;
+    r.setProperty('--bg', TH.bg); r.setProperty('--bg2', mix(TH.bg, '#7a6a55', 0.06)); r.setProperty('--paper', mix(TH.bg, '#ffffff', 0.5));
+  }
+  if (!document.body.classList.contains('adm-body')) applyEdits();
+  // переключатель на старый сайт: в панели → Оформление можно выключить или сменить адрес
+  const sw = document.getElementById('siteSw');
+  if (sw) {
+    if (SET.SWITCH === false) sw.hidden = true;
+    else if (SET.OLD_URL && /^https?:\/\//.test(SET.OLD_URL)) document.getElementById('siteSwOld').href = SET.OLD_URL;
+  }
+  // страницы из панели (js/cms-pages.js — исходные; после правок в панели — ADM.pages)
+  const PAGES = (Array.isArray(ADM.pages) ? ADM.pages : (window.CMS_PAGES || [])).filter(p => p && p.slug);
+  if (!document.body.classList.contains('adm-body')) {
+    const link = p => `<a href="stranica.html?p=${encodeURIComponent(p.slug)}" data-nav="cms-${p.slug}">${cleanHTML(p.menu || p.title)}</a>`;
+    const menu = document.getElementById('menu');
+    if (menu) PAGES.filter(p => p.place === 'header' && !p.hidden).forEach(p => {
+      const before = p.after ? menu.querySelector(`[data-nav="${p.after}"]`) : null;
+      if (before) before.insertAdjacentHTML('afterend', link(p)); else menu.insertAdjacentHTML('beforeend', link(p));
+    });
+    document.querySelectorAll('[data-cms-menu]').forEach(ul => {
+      ul.innerHTML = PAGES.filter(p => (p.place === 'footer' || p.place === 'header') && !p.hidden).map(p => `<li>${link(p)}</li>`).join('');
+    });
+  }
+
+  // режим правки на сайте (включается из панели)
+  try {
+    if (!document.body.classList.contains('adm-body') && localStorage.getItem('sp-edit') === '1') {
+      const sc = document.createElement('script'); sc.src = 'js/editor.js?v=' + Date.now(); sc.defer = true;
+      addEventListener('DOMContentLoaded', () => document.body.appendChild(sc)); if (document.readyState !== 'loading') document.body.appendChild(sc);
+    }
+  } catch (e) {}
+  window.SP = { SERVER, SETTINGS: SET, PAGES, applyEdits, cleanHTML, ORIGINAL, ALL_PRODUCTS, ADMIN: ADM, COLORS, BASE_COLORS, look, SURFACES, PRODUCTS, CATS, PATTERNS, colorById, heightsOf, surfacesOf, colorsOf, priceOf, minPrice, weightM2, money,
     byId: id => PRODUCTS.find(p => p.id === id),
     PRICE_DATE: SET.PRICE_DATE,
     PHONE: SET.PHONE, PHONE_RAW: '+' + SET.PHONE.replace(/\D/g, '').replace(/^8/, '7'), CITY: 'Славянск-на-Кубани', ADDRESS: SET.ADDRESS, HOURS: SET.HOURS, EMAIL: SET.EMAIL,
