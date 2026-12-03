@@ -22,7 +22,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/lora-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=1202110242">
+<link rel="stylesheet" href="css/styles.css?v=1203104120">
 </head>
 <body class="page-product" data-nav="catalog">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -68,7 +68,15 @@
       <a href="konstruktor.html" data-nav="konstruktor" class="m-3d" data-k="all:ddbe04a0">Конструктор</a>
       <a href="about.html" data-nav="about" data-k="all:e7641849">О компании</a>
       <a href="gallery.html" data-nav="gallery" data-k="all:e6f95e75">Галерея</a>
-      <a href="buyers.html" data-nav="buyers" data-k="all:dcbcbc1d">Доставка</a>
+      <div class="m-drop" id="mBuyers">
+        <a href="buyers.html" data-nav="buyers" class="m-drop-t" data-k="all:dc893cd1">Покупателям</a><button class="m-drop-arr" type="button" aria-label="Разделы для покупателей" aria-expanded="false" aria-controls="mBuyersList"><svg class="ic"><use href="#i-chev"/></svg></button>
+        <div class="m-drop-list" id="mBuyersList" data-buyers-menu>
+          <a href="buyers.html#delivery" data-k="all:dcbcbc1d">Доставка</a>
+          <a href="buyers.html#payment" data-k="all:f076d3b3">Оплата</a>
+          <a href="buyers.html#warranty" data-k="all:fabd2840">Гарантия</a>
+          <a href="buyers.html#return" data-k="all:d2e5322c">Обмен и возврат</a>
+        </div>
+      </div>
       <a href="contacts.html" data-nav="contacts" data-k="all:dba0fcb2">Контакты</a>
     </nav>
 <!--noedit-->    <div class="hdr-addr"><svg class="ic"><use href="#i-pin"/></svg><span>Славянск-на-Кубани<small>ул. Совхозная, 1</small></span></div>
@@ -155,12 +163,12 @@
       </ul>
     </div>
     <div>
-      <h2 class="ftr-h" data-k="all:dc893cd1">Покупателям</h2>
+      <h2 class="ftr-h" data-k="all:dc893cd1-1">Покупателям</h2>
       <ul>
         <li data-k="all:dcbcbc1d-1"><a href="buyers.html#delivery" data-k="all:dcbcbc1d-2">Доставка</a></li>
-        <li data-k="all:f076d3b3"><a href="buyers.html#payment" data-k="all:f076d3b3-1">Оплата</a></li>
-        <li data-k="all:fabd2840"><a href="buyers.html#warranty" data-k="all:fabd2840-1">Гарантия</a></li>
-        <li data-k="all:d2e5322c"><a href="buyers.html#return" data-k="all:d2e5322c-1">Обмен и возврат</a></li>
+        <li data-k="all:f076d3b3-1"><a href="buyers.html#payment" data-k="all:f076d3b3-2">Оплата</a></li>
+        <li data-k="all:fabd2840-1"><a href="buyers.html#warranty" data-k="all:fabd2840-2">Гарантия</a></li>
+        <li data-k="all:d2e5322c-1"><a href="buyers.html#return" data-k="all:d2e5322c-2">Обмен и возврат</a></li>
       </ul>
       <ul class="ftr-cms" data-cms-menu></ul>
     </div>
@@ -224,15 +232,15 @@
   <div class="search-res" id="searchRes"></div>
 </div>
 <div class="cookie" id="cookie" hidden><p data-k="all:a3f65fb0">Мы используем cookie и Яндекс Метрику, чтобы сайт работал лучше. <a href="politika.html#cookie" data-k="all:7e427795">Подробнее</a></p><button class="btn btn-main btn-sm" type="button" id="cookieOk">Понятно</button></div>
-<script src="js/cms-pages.js?v=1202110242"></script>
-<script src="js/data.js?v=1202110242"></script>
-<script src="js/prodphotos.js?v=1202110242"></script>
-<script src="js/common.js?v=1202110242"></script>
-<script src="js/sitephotos.js?v=1202110242"></script>
-<script src="js/drawings.js?v=1202110242"></script>
-<script src="js/paving.js?v=1202110242"></script>
-<script src="js/scenes.js?v=1202110242"></script>
-<script src="js/product.js?v=1202110242"></script>
+<script src="js/cms-pages.js?v=1203104120"></script>
+<script src="js/data.js?v=1203104120"></script>
+<script src="js/prodphotos.js?v=1203104120"></script>
+<script src="js/common.js?v=1203104120"></script>
+<script src="js/sitephotos.js?v=1203104120"></script>
+<script src="js/drawings.js?v=1203104120"></script>
+<script src="js/paving.js?v=1203104120"></script>
+<script src="js/scenes.js?v=1203104120"></script>
+<script src="js/product.js?v=1203104120"></script>
 <script>document.documentElement.classList.add('rendered')</script>
 </body>
 </html>

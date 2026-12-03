@@ -293,7 +293,7 @@ try {
                     'added' => array_values(is_array($adm['colors']['added'] ?? null) ? $adm['colors']['added'] : []),
                 ];
             }
-            foreach (['edits', 'added', 'imgs', 'pages', 'colors'] as $k) extractImages($adm[$k]);
+            foreach (['edits', 'added', 'imgs', 'pages', 'colors', 'settings'] as $k) extractImages($adm[$k]);
             writeContent($adm);
             out(['ok' => true, 'adm' => $adm]);
 

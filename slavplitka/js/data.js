@@ -274,7 +274,7 @@
 
   // ---------- правки из админки: на сервере — content/admin.js (window.SP_ADMIN), в демо — этот браузер ----------
   const ORIGINAL = JSON.parse(JSON.stringify(PRODUCTS));
-  const SERVER = 'SP_ADMIN' in window;
+  const SERVER = 'SP_ADMIN' in window || window.SP_SERVER_MODE === true;   // рабочая сборка на хостинге
   let ADM = null;
   if (SERVER) ADM = JSON.parse(JSON.stringify(window.SP_ADMIN || {}));
   else try { ADM = JSON.parse(localStorage.getItem('sp-admin') || 'null'); } catch (e) { ADM = null; }
@@ -357,6 +357,14 @@
       const before = p.after ? menu.querySelector(`[data-nav="${p.after}"]`) : null;
       if (before) before.insertAdjacentHTML('afterend', link(p)); else menu.insertAdjacentHTML('beforeend', link(p));
     });
+    // плитки на странице «Покупателям»: страницы из панели (вступление — подпись)
+    document.querySelectorAll('[data-buyers-tiles]').forEach(box => {
+      box.insertAdjacentHTML('beforeend', PAGES.filter(p => (p.place === 'footer' || p.place === 'header') && !p.hidden).map(p =>
+        `<a href="stranica.html?p=${encodeURIComponent(p.slug)}"><b>${cleanHTML(p.menu || p.title)}</b>${p.lead ? `<span>${cleanHTML(p.lead.length > 70 ? p.lead.slice(0, 68).replace(/\s+\S*$/, '') + '…' : p.lead)}</span>` : ''}</a>`).join(''));
+    });
+    document.querySelectorAll('[data-buyers-menu]').forEach(box => {
+      box.insertAdjacentHTML('beforeend', PAGES.filter(p => (p.place === 'footer' || p.place === 'header') && !p.hidden).map(link).join(''));
+    });
     document.querySelectorAll('[data-cms-menu]').forEach(ul => {
       ul.innerHTML = PAGES.filter(p => (p.place === 'footer' || p.place === 'header') && !p.hidden).map(p => `<li>${link(p)}</li>`).join('');
     });
@@ -369,7 +377,31 @@
       addEventListener('DOMContentLoaded', () => document.body.appendChild(sc)); if (document.readyState !== 'loading') document.body.appendChild(sc);
     }
   } catch (e) {}
-  window.SP = { SERVER, SETTINGS: SET, PAGES, applyEdits, cleanHTML, ORIGINAL, ALL_PRODUCTS, ADMIN: ADM, COLORS, BASE_COLORS, look, SURFACES, PRODUCTS, CATS, PATTERNS, colorById, heightsOf, surfacesOf, colorsOf, priceOf, minPrice, weightM2, money,
+  // Фото товара одним списком. Пока владелец не менял фото в панели — исходные: студийные (prodphotos.js / img/gen)
+  // и фото с сайта завода (sitephotos.js). После правки в панели — только p.photos (можно удалить любое, добавить своё).
+  const GEN_PH = { 'porebrik-trot': 1, 'bordyur-dor': 1, 'palisad-round': 1, 'palisad-sq': 1, gazon: 2, taktil: 1, 'porebrik-sharn': 1, vazon: 1, 'porebrik-prim': 1 };
+  const BAD_PH = /Форма, размер|ширина \d+мм/i;   // мелкие чертежи с сайта завода — их заменяют свои чертежи
+  function defaultPhotos(p) {
+    const PP = (window.PROD_PHOTOS || {})[p.id] || [];
+    const studio = PP.length ? PP.slice() : GEN_PH[p.id] ? ['img/gen/' + p.id + '.webp'].concat(GEN_PH[p.id] > 1 ? ['img/gen/' + p.id + '-2.webp'] : []) : [];
+    const S = (window.SITE_PHOTOS || {})[p.site || p.id] || { gallery: [], captions: {} };
+    const site = (S.gallery || []).filter(u => !BAD_PH.test((S.captions || {})[u] || '')).slice(0, 6);
+    const all = studio.concat(site);
+    return all.length ? all : ['img/products/' + p.id + '.webp'];
+  }
+  // прайс-лист для скачивания: settings.PRICE_FILE — путь к файлу; пустая строка — прайс убран с сайта
+  const PRICE_FILE = SET.PRICE_FILE == null ? 'files/prajs.pdf' : SET.PRICE_FILE;
+  function fixPriceLinks(root) {
+    (root || document).querySelectorAll('a[href="files/prajs.pdf"]').forEach(a => {
+      if (!PRICE_FILE) { (a.closest('li') || a.closest('p') || a).style.display = 'none'; return; }   // hidden не работает у кнопок с display
+      a.href = PRICE_FILE; a.setAttribute('download', '');
+    });
+  }
+  if (!document.body.classList.contains('adm-body')) fixPriceLinks();
+  const photosOf = p => Array.isArray(p.photos) ? p.photos : defaultPhotos(p);
+  const NO_PHOTO = 'img/no-photo.svg';
+
+  window.SP = { SERVER, SETTINGS: SET, PAGES, applyEdits, cleanHTML, fixPriceLinks, PRICE_FILE, defaultPhotos, photosOf, NO_PHOTO, ORIGINAL, ALL_PRODUCTS, ADMIN: ADM, COLORS, BASE_COLORS, look, SURFACES, PRODUCTS, CATS, PATTERNS, colorById, heightsOf, surfacesOf, colorsOf, priceOf, minPrice, weightM2, money,
     byId: id => PRODUCTS.find(p => p.id === id),
     PRICE_DATE: SET.PRICE_DATE,
     PHONE: SET.PHONE, PHONE_RAW: '+' + SET.PHONE.replace(/\D/g, '').replace(/^8/, '7'), CITY: 'Славянск-на-Кубани', ADDRESS: SET.ADDRESS, HOURS: SET.HOURS, EMAIL: SET.EMAIL,

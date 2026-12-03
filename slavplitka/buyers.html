@@ -22,7 +22,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/lora-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=1202110242">
+<link rel="stylesheet" href="css/styles.css?v=1203104120">
 </head>
 <body class="page-buyers" data-nav="buyers">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -68,7 +68,15 @@
       <a href="konstruktor.html" data-nav="konstruktor" class="m-3d" data-k="all:ddbe04a0">Конструктор</a>
       <a href="about.html" data-nav="about" data-k="all:e7641849">О компании</a>
       <a href="gallery.html" data-nav="gallery" data-k="all:e6f95e75">Галерея</a>
-      <a href="buyers.html" data-nav="buyers" data-k="all:dcbcbc1d">Доставка</a>
+      <div class="m-drop" id="mBuyers">
+        <a href="buyers.html" data-nav="buyers" class="m-drop-t" data-k="all:dc893cd1">Покупателям</a><button class="m-drop-arr" type="button" aria-label="Разделы для покупателей" aria-expanded="false" aria-controls="mBuyersList"><svg class="ic"><use href="#i-chev"/></svg></button>
+        <div class="m-drop-list" id="mBuyersList" data-buyers-menu>
+          <a href="buyers.html#delivery" data-k="all:dcbcbc1d">Доставка</a>
+          <a href="buyers.html#payment" data-k="all:f076d3b3">Оплата</a>
+          <a href="buyers.html#warranty" data-k="all:fabd2840">Гарантия</a>
+          <a href="buyers.html#return" data-k="all:d2e5322c">Обмен и возврат</a>
+        </div>
+      </div>
       <a href="contacts.html" data-nav="contacts" data-k="all:dba0fcb2">Контакты</a>
     </nav>
 <!--noedit-->    <div class="hdr-addr"><svg class="ic"><use href="#i-pin"/></svg><span>Славянск-на-Кубани<small>ул. Совхозная, 1</small></span></div>
@@ -84,11 +92,17 @@
 <main id="main">
 <div class="wrap">
   <nav class="crumbs" aria-label="Навигация"><a href="index.html" data-k="buyers:ffddd31c">Главная</a><i>/</i><span data-k="buyers:dc893cd1">Покупателям</span></nav>
-  <div class="page-head"><h1 data-k="buyers:dc893cd1-1">Покупателям</h1></div>
+  <div class="page-head"><h1 data-k="buyers:dc893cd1-1">Покупателям</h1><p data-k="buyers:6e60af03">Всё о заказе, доставке и документах завода — выберите раздел.</p></div>
+  <div class="buy-tiles" data-buyers-tiles>
+    <a href="#delivery"><b data-k="buyers:dcbcbc1d">Доставка</b><span data-k="buyers:863a8de8">Манипулятором по краю, самовывоз с завода</span></a>
+    <a href="#payment"><b data-k="buyers:f076d3b3">Оплата</b><span data-k="buyers:73c2229e">Наличными, картой, по счёту, частями</span></a>
+    <a href="#warranty"><b data-k="buyers:fabd2840">Гарантия</b><span data-k="buyers:b2b26620">ГОСТ 17608-2017, ежегодные испытания</span></a>
+    <a href="#return"><b data-k="buyers:d2e5322c">Обмен и возврат</b><span data-k="buyers:70ed6f72">Замена плитки с заводским браком</span></a>
+  </div>
   <div class="info-grid">
-    <nav class="side-nav" aria-label="Разделы"><a href="#delivery" data-k="buyers:dcbcbc1d-1">Доставка</a><a href="#payment" data-k="buyers:f076d3b3-1">Оплата</a><a href="#warranty" data-k="buyers:fabd2840-1">Гарантия</a><a href="#return" data-k="buyers:d2e5322c-1">Обмен и возврат</a><a href="#docs" data-k="buyers:9b19ad0c-1">Документы</a></nav>
+    <nav class="side-nav" aria-label="Разделы"><a href="#delivery" data-k="buyers:dcbcbc1d-2">Доставка</a><a href="#payment" data-k="buyers:f076d3b3-2">Оплата</a><a href="#warranty" data-k="buyers:fabd2840-2">Гарантия</a><a href="#return" data-k="buyers:d2e5322c-2">Обмен и возврат</a><a href="#docs" data-k="buyers:9b19ad0c-1">Документы</a></nav>
     <div class="prose" style="padding-bottom:60px">
-      <h2 id="delivery" data-k="buyers:dcbcbc1d">Доставка</h2>
+      <h2 id="delivery" data-k="buyers:dcbcbc1d-1">Доставка</h2>
       <p data-k="buyers:b78cbd4f">Доставляем манипуляторами завода по Славянску-на-Кубани и всему Краснодарскому краю, возможна доставка в день заказа. Стоимость зависит от удалённости — менеджер рассчитает её при оформлении.</p>
       <div class="cards-3"><div><b data-k="buyers:96b36065">Манипулятор</b><span data-k="buyers:4588b051">Выгрузка поддонов прямо на участок</span></div><div><b data-k="buyers:c0bab3eb">Самовывоз</b><span data-k="buyers:58999a2b">С территории завода, ул. Совхозная, 1</span></div><div><b data-k="buyers:4bc8a6a3">Поддоны</b><span data-k="buyers:68977c79">Залог 500 ₽ за поддон, возвращается при возврате поддона</span></div></div>
       <p data-k="buyers:75abbd0f">Также предоставляем услуги экскаватора-погрузчика.</p>
@@ -96,11 +110,11 @@
         <a class="buy-manip-ph" href="stranica.html?p=uslugi"><img data-k="buyers:1abfd183" src="img/uslugi/manipulyator-1.webp" alt="Манипулятор завода с плиткой" loading="lazy"></a>
         <div><h3 data-k="buyers:2424c9e6">Доставка манипулятором</h3><p data-k="buyers:3baf3b77">Манипулятор сам выгрузит поддоны на участок. Возможна доставка в день заказа, круглосуточно: <a href="tel:+79183637638" data-k="buyers:02592984">+7 918 363-76-38</a>, Роман.</p><a class="btn btn-line btn-sm" href="stranica.html?p=uslugi" data-k="buyers:96057456">Подробнее и тарифы</a></div>
       </div>
-      <h2 id="payment" data-k="buyers:f076d3b3">Оплата</h2>
+      <h2 id="payment" data-k="buyers:f076d3b3-1">Оплата</h2>
       <p data-k="buyers:7bdea2fd">Наличными в офисе, картой, переводом или по QR-коду; организациям — на расчётный счёт без НДС. Можно частями: обычно аванс 50 %. Оплату принимаем после подтверждения заказа менеджером.</p>
-      <h2 id="warranty" data-k="buyers:fabd2840">Гарантия</h2>
+      <h2 id="warranty" data-k="buyers:fabd2840-1">Гарантия</h2>
       <p data-k="buyers:27958ca1">Продукция соответствует ГОСТ 17608-2017 и ежегодно проходит проверку в аккредитованной лаборатории. При правильной укладке плитка служит десятилетиями.</p>
-      <h2 id="return" data-k="buyers:d2e5322c">Обмен и возврат</h2>
+      <h2 id="return" data-k="buyers:d2e5322c-1">Обмен и возврат</h2>
       <p data-k="buyers:1cafaf26">Если плитка пришла с заводским браком, заменим её. Сообщите о браке менеджеру при приёмке и приложите фото.</p>
       <h2 id="docs" data-k="buyers:9b19ad0c">Документы</h2>
       <p data-k="buyers:4b695bff">Сертификаты соответствия, протоколы испытаний и рекомендации — на странице <a href="stranica.html?p=dokumenty" data-k="buyers:cb26fa65">«Документы»</a>.</p>
@@ -129,12 +143,12 @@
       </ul>
     </div>
     <div>
-      <h2 class="ftr-h" data-k="all:dc893cd1">Покупателям</h2>
+      <h2 class="ftr-h" data-k="all:dc893cd1-1">Покупателям</h2>
       <ul>
         <li data-k="all:dcbcbc1d-1"><a href="buyers.html#delivery" data-k="all:dcbcbc1d-2">Доставка</a></li>
-        <li data-k="all:f076d3b3"><a href="buyers.html#payment" data-k="all:f076d3b3-1">Оплата</a></li>
-        <li data-k="all:fabd2840"><a href="buyers.html#warranty" data-k="all:fabd2840-1">Гарантия</a></li>
-        <li data-k="all:d2e5322c"><a href="buyers.html#return" data-k="all:d2e5322c-1">Обмен и возврат</a></li>
+        <li data-k="all:f076d3b3-1"><a href="buyers.html#payment" data-k="all:f076d3b3-2">Оплата</a></li>
+        <li data-k="all:fabd2840-1"><a href="buyers.html#warranty" data-k="all:fabd2840-2">Гарантия</a></li>
+        <li data-k="all:d2e5322c-1"><a href="buyers.html#return" data-k="all:d2e5322c-2">Обмен и возврат</a></li>
       </ul>
       <ul class="ftr-cms" data-cms-menu></ul>
     </div>
@@ -198,10 +212,10 @@
   <div class="search-res" id="searchRes"></div>
 </div>
 <div class="cookie" id="cookie" hidden><p data-k="all:a3f65fb0">Мы используем cookie и Яндекс Метрику, чтобы сайт работал лучше. <a href="politika.html#cookie" data-k="all:7e427795">Подробнее</a></p><button class="btn btn-main btn-sm" type="button" id="cookieOk">Понятно</button></div>
-<script src="js/cms-pages.js?v=1202110242"></script>
-<script src="js/data.js?v=1202110242"></script>
-<script src="js/prodphotos.js?v=1202110242"></script>
-<script src="js/common.js?v=1202110242"></script>
+<script src="js/cms-pages.js?v=1203104120"></script>
+<script src="js/data.js?v=1203104120"></script>
+<script src="js/prodphotos.js?v=1203104120"></script>
+<script src="js/common.js?v=1203104120"></script>
 
 <script>document.documentElement.classList.add('rendered')</script>
 </body>

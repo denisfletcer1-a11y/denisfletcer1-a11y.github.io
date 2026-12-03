@@ -30,4 +30,5 @@
     return '';
   });
   $('#cmsBody').innerHTML = blocks.join('');
+  if (SP.fixPriceLinks) SP.fixPriceLinks($('#cmsBody'));
 })();

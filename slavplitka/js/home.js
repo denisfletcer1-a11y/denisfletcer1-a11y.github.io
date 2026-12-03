@@ -41,9 +41,9 @@
   const HITS = [['novy', 'malva'], ['stary', 'listopad'], ['bruschatka', 'red'], ['kvadrat', 'listopad'], ['myunhen', 'grey'], ['antik', 'yellow'], ['romb', 'grey'], ['antara', 'brown']];
   const tr = $('#hitsTrack');
   if (tr) {
-    tr.innerHTML = HITS.map(([id, c]) => {
+    tr.innerHTML = HITS.filter(([id]) => SP.byId(id)).map(([id, c]) => {
       const p = SP.byId(id), col = SP.colorById(c);
-      return `<a class="hit" href="product.html?id=${id}&color=${c}"><img src="img/products/${id}.webp" alt="${p.name}" loading="lazy"><span class="hit-c"><em>от ${SP.money(SP.minPrice(p))} ₽/м²</em><b>${p.name}</b><span>«${col.name}»</span><small>Есть в наличии</small></span></a>`;
+      return `<a class="hit" href="product.html?id=${id}&color=${c}"><img src="${window.UI.imgOf(p)}" alt="${p.name}" loading="lazy"><span class="hit-c"><em>от ${SP.money(SP.minPrice(p))} ₽/м²</em><b>${p.name}</b><span>«${col.name}»</span><small>Есть в наличии</small></span></a>`;
     }).join('');
     if (window.Paving && Paving.hasWebGL()) Paving.preload(SP.COLORS.map(c => c.tex)).then(() => {
       [...tr.children].forEach((el, k) => setTimeout(() => {

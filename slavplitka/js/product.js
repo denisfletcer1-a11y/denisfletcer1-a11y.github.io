@@ -49,10 +49,13 @@
   let photoUrl = null;
   const drawUrl = window.DRAW ? DRAW.url(p) : null;
   const BAD = /Форма, размер|ширина \d+мм/i;   // мелкие чертежи с сайта завода заменены своими
-  const colorPhoto = () => SPH.colors[st.c] || null;
+  const colorPhoto = () => (Array.isArray(p.photos) ? null : SPH.colors[st.c] || null);   // фото из панели заменяют и фото цветов с сайта завода
   const GEN = { 'porebrik-trot': 1, 'bordyur-dor': 1, 'palisad-round': 1, 'palisad-sq': 1, gazon: 2, taktil: 1, 'porebrik-sharn': 1, vazon: 1, 'porebrik-prim': 1 };
+  // фото, заданные в панели, заменяют все исходные (студийные и с сайта завода)
+  const custom = Array.isArray(p.photos);
   const PP = (window.PROD_PHOTOS || {})[p.id] || [];
-  const studio = PP.length ? PP.slice() : (p.photos || []).concat(GEN[p.id] && !(p.photos || []).length ? ['img/gen/' + p.id + '.webp'].concat(GEN[p.id] > 1 ? ['img/gen/' + p.id + '-2.webp'] : []) : []);
+  const studio = custom ? p.photos.slice() : PP.length ? PP.slice() : GEN[p.id] ? ['img/gen/' + p.id + '.webp'].concat(GEN[p.id] > 1 ? ['img/gen/' + p.id + '-2.webp'] : []) : [];
+  if (custom) SPH.gallery = [];
   async function showScene(i) {
     st.view = 'scene'; st.scene = i; photo.classList.remove('on');
     if (!kb) {

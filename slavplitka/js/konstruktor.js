@@ -255,6 +255,7 @@
       const b = fb.children[i++]; if (!b) return;
       const p = SP.byId(b.dataset.id);
       const big = ['antara', 'pryam', 'origami', 'triada', 'domino'].includes(p.model);
+      if (Array.isArray(p.photos) && p.photos.length) { b.querySelector('img').src = p.photos[0]; b.classList.add('photo'); setTimeout(next, 0); return; }   // фото из панели
       if (window.PROD_PHOTOS && PROD_PHOTOS[p.id]) { b.querySelector('img').src = window.UI.imgOf(p).replace('img/products/', 'img/products/thumb/'); b.classList.add('photo'); setTimeout(next, 0); return; }   // фото изделия — как в каталоге
       b.querySelector('img').src = Paving.stones({ form: p.model, pattern: p.patterns[0], ...SP.look('grey'), surface: 'smooth', radius: big ? 0.36 : 0.22 }, 240);
       setTimeout(next, 0);

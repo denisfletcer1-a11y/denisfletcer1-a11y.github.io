@@ -257,10 +257,37 @@
   });
   $('#pgBack').addEventListener('click', () => { renderPages(); show('pages'); });
 
+  // ---------- прайс-лист для скачивания ----------
+  const fileName = u => String(u).startsWith('data:') ? decodeURIComponent((/name=([^;]*)/.exec(u) || [])[1] || 'новый файл') : String(u).split('/').pop();
+  function renderPriceFile() {
+    const s = ADM.settings || {}, f = s.PRICE_FILE == null ? 'files/prajs.pdf' : s.PRICE_FILE;
+    $('#pfCur').innerHTML = !f ? '<b>Сейчас прайс убран с сайта</b> — кнопки «Получить прайс» скрыты.'
+      : String(f).startsWith('data:') ? `Загружен новый файл: <b>${esc(fileName(f))}</b> — сохраняется…`
+      : `Сейчас на сайте: <a href="${esc(f)}" target="_blank" rel="noopener">${esc(fileName(f))} ↗</a>${s.PRICE_FILE == null ? ' (исходный прайс завода)' : ''}`;
+    $('#pfReset').hidden = s.PRICE_FILE == null;
+  }
+  const setPrice = v => { ADM.settings = Object.assign({}, ADM.settings || {}); if (v === undefined) delete ADM.settings.PRICE_FILE; else ADM.settings.PRICE_FILE = v; };
+  $('#pfFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.size > 20 * 1024 * 1024) return toast('Файл больше 20 МБ — сожмите его или сохраните в PDF поменьше');
+    let url; try { url = (await readFile(f)).replace(';base64,', ';name=' + encodeURIComponent(f.name) + ';base64,'); } catch (er) { return toast('Не удалось открыть файл'); }
+    setPrice(url);
+    if (save()) { renderPriceFile(); toast('Новый прайс загружен. Покупатели будут скачивать его.'); setTimeout(renderPriceFile, 2500); }
+  });
+  $('#pfOff').addEventListener('click', () => {
+    if (!confirm('Убрать прайс с сайта? Кнопки «Получить прайс» и «Прайс-лист (PDF)» пропадут.')) return;
+    setPrice(''); save(); renderPriceFile(); toast('Прайс убран с сайта');
+  });
+  $('#pfReset').addEventListener('click', () => {
+    if (!confirm('Вернуть исходный прайс завода?')) return;
+    setPrice(undefined); save(); renderPriceFile(); toast('Вернули исходный прайс');
+  });
+
   // ---------- переходы по меню ----------
   $$('.adm-nav button[data-sec]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.sec === 'colors') renderColors();
     if (b.dataset.sec === 'pages') renderPages();
     if (b.dataset.sec === 'theme') renderTheme();
+    if (b.dataset.sec === 'prices') renderPriceFile();
   }));
 })();

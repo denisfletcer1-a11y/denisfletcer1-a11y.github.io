@@ -1263,3 +1263,40 @@ html:not(.rendered) [data-wait] { visibility: hidden; animation: wait-show 0s 6s
 .site-sw-tg .on { background: var(--acc); color: #fff; font-weight: 600; }
 .site-sw-tg a:hover { color: var(--acc); }
 @media (max-width: 680px) { .site-sw-in { justify-content: center; } }
+
+/* выпадающее меню «Покупателям» */
+.m-drop { position: relative; display: flex; align-items: center; gap: 2px; }
+.m-drop-arr { display: grid; place-items: center; width: 20px; height: 24px; padding: 0; border: 0; background: none; color: var(--ink2); cursor: pointer; }
+.m-drop-arr .ic { width: 14px; height: 14px; transform: rotate(90deg); transition: transform .2s; }
+.m-drop-list { position: absolute; top: 100%; left: -18px; z-index: 70; min-width: 250px; display: none; flex-direction: column; padding: 10px 0; margin-top: 8px; background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.m-drop-list::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
+.m-drop:hover .m-drop-list, .m-drop:focus-within .m-drop-list, .m-drop.open .m-drop-list { display: flex; }
+.m-drop:hover .m-drop-arr .ic, .m-drop.open .m-drop-arr .ic { transform: rotate(-90deg); }
+.menu .m-drop-list a { padding: 8px 18px; font-size: 14px; }
+.menu .m-drop-list a::after { display: none; }
+.menu .m-drop-list a:hover { color: var(--acc); background: var(--acc-ll); }
+@media (max-width: 1180px) {
+  .m-drop { display: grid; grid-template-columns: 1fr auto; align-items: stretch; border-bottom: 1px solid var(--line); }
+  .menu .m-drop > .m-drop-t { border-bottom: 0; }
+  .m-drop-arr { width: 48px; height: auto; }
+  .m-drop-arr .ic { width: 20px; height: 20px; }
+  .m-drop:hover .m-drop-list, .m-drop:focus-within .m-drop-list { display: none; }
+  .m-drop:hover .m-drop-arr .ic { transform: rotate(90deg); }
+  .m-drop.open .m-drop-list { display: flex; }
+  .m-drop.open .m-drop-arr .ic { transform: rotate(-90deg); }
+  .m-drop-list { grid-column: 1 / -1; position: static; min-width: 0; margin: 0 0 10px; padding: 0; border: 0; box-shadow: none; background: none; }
+  .m-drop-list::before { display: none; }
+  .menu .m-drop-list a { font-family: var(--sans); font-size: 16px; padding: 10px 0 10px 16px; border-bottom: 0; color: var(--ink2); }
+}
+
+/* плитки-разделы на странице «Покупателям» */
+.buy-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-bottom: 34px; }
+.buy-tiles a { display: grid; gap: 4px; align-content: start; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--acc); transition: border-color .2s, box-shadow .2s; }
+.buy-tiles a:hover { border-color: var(--acc); box-shadow: var(--shadow); }
+.buy-tiles b { font: 500 18px var(--serif); color: var(--ink); }
+.buy-tiles span { font-size: 13.5px; color: var(--muted); }
+
+.adm-ph-rep { color: var(--acc); font-size: 12px; cursor: pointer; }
+.adm-ph figcaption b { font-size: 12px; }
+
+.pf-cur { padding: 10px 12px; background: var(--acc-ll); border-radius: 8px; }

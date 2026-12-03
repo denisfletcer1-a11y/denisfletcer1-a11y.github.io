@@ -6,7 +6,7 @@
 <title>Управление сайтом — Славянская плитка</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css?v=1202110242">
+<link rel="stylesheet" href="css/styles.css?v=1203104120">
 </head>
 <body class="adm-body">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -97,6 +97,17 @@
         <label class="adm-inline">Дата прайса на сайте<input id="prDate" placeholder="01.06.2025"></label>
         <div class="adm-actions"><button class="btn btn-main" type="button" id="prApply">Применить</button></div>
         <p class="adm-note" id="prNote"></p>
+      </div>
+      <div class="adm-card">
+        <h3>Прайс-лист для скачивания</h3>
+        <p>Этот файл скачивают покупатели кнопками «Получить прайс» и «Прайс-лист (PDF)» на сайте и на странице «Документы». Сделали новый прайс — загрузите его, и старый заменится везде. Подойдёт PDF, Excel или Word до 20 МБ.</p>
+        <p id="pfCur" class="pf-cur"></p>
+        <div class="adm-actions">
+          <label class="btn btn-main">Загрузить новый прайс<input type="file" id="pfFile" accept=".pdf,.xls,.xlsx,.doc,.docx" hidden></label>
+          <button class="btn btn-line" type="button" id="pfOff">Убрать прайс с сайта</button>
+          <button class="btn btn-line" type="button" id="pfReset">Вернуть исходный прайс</button>
+        </div>
+        <p class="adm-note">Не забудьте поменять «Дату прайса» выше, если цены в новом прайсе другие.</p>
       </div>
     </section>
 
@@ -206,9 +217,11 @@
   </main>
 </div>
 <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
-<script src="js/cms-pages.js?v=1202110242"></script>
-<script src="js/data.js?v=1202110242"></script>
-<script src="js/admin.js?v=1202110242"></script>
-<script src="js/admin-cms.js?v=1202110242"></script>
+<script src="js/cms-pages.js?v=1203104120"></script>
+<script src="js/data.js?v=1203104120"></script>
+<script src="js/prodphotos.js?v=1203104120"></script>
+<script src="js/sitephotos.js?v=1203104120"></script>
+<script src="js/admin.js?v=1203104120"></script>
+<script src="js/admin-cms.js?v=1203104120"></script>
 </body>
 </html>

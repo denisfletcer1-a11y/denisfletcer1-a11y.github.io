@@ -62,6 +62,14 @@
   const body = document.body, burger = $('#burger');
   function setMenu(o) { if (o && typeof setH === 'function') setH(); body.classList.toggle('menu-open', o); if (burger) { burger.setAttribute('aria-expanded', o); burger.setAttribute('aria-label', o ? 'Закрыть меню' : 'Открыть меню'); } }
   if (burger) burger.addEventListener('click', () => setMenu(!body.classList.contains('menu-open')));
+  // выпадающий список «Покупателям»
+  $$('.m-drop').forEach(d => {
+    const arr = d.querySelector('.m-drop-arr');
+    const setOpen = o => { d.classList.toggle('open', o); arr.setAttribute('aria-expanded', o); };
+    arr.addEventListener('click', e => { e.stopPropagation(); setOpen(!d.classList.contains('open')); });
+    document.addEventListener('click', e => { if (!d.contains(e.target)) setOpen(false); });
+    d.querySelectorAll('.m-drop-list a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  });
   const hdr = $('#hdr');
   const setH = () => { if (hdr) document.documentElement.style.setProperty('--hdr-h', hdr.getBoundingClientRect().bottom + 'px'); };
   setH(); addEventListener('resize', setH); addEventListener('scroll', () => { if (body.classList.contains('menu-open')) setH(); }, { passive: true });
@@ -195,7 +203,10 @@
   addEventListener('load', () => setTimeout(rvCheck, 600));
 
   // ---------- карточки товаров (каталог, главная, похожие) ----------
-  function imgOf(p) { return (window.PROD_PHOTOS && PROD_PHOTOS[p.id]) ? 'img/products/' + p.id + '.webp?v=' + (window.PROD_V || 1) : p.photo || 'img/products/' + p.id + '.webp'; }
+  function imgOf(p) {
+    if (Array.isArray(p.photos)) return p.photos[0] || SP.NO_PHOTO;   // фото заданы в панели
+    return (window.PROD_PHOTOS && PROD_PHOTOS[p.id]) ? 'img/products/' + p.id + '.webp?v=' + (window.PROD_V || 1) : p.photo || 'img/products/' + p.id + '.webp';
+  }
   function unitLabel(p) { return p.unit === 'м²' ? '₽/м²' : '₽/шт'; }
   function sizeLabel(p) {
     if (!p.sizes) return 'размеры и цвета — уточните у менеджера';

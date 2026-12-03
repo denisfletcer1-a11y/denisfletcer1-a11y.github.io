@@ -48,7 +48,7 @@
   }
   const byId = id => list().find(p => p.id === id);
   const isAdded = id => ADM.added.some(p => p.id === id);
-  const thumb = p => (p.photos && p.photos[0]) || p.photo || 'img/products/' + p.id + '.webp';
+  const thumb = p => (Array.isArray(p.photos) ? p.photos[0] || SP.NO_PHOTO : (SP.defaultPhotos(p)[0] || p.photo || 'img/products/' + p.id + '.webp'));
   function priceText(p) {
     if (p.onRequest) return 'по запросу';
     const m = SP.minPrice(p);
@@ -188,7 +188,7 @@
   function renderForm() {
     const p = cur, kind = priceKind(p);
     const colorsSel = p.colors || (p.prices ? SP.BASE_COLORS : []);
-    const defaultPhoto = !isNew && !(p.photos || []).length ? `<figure class="adm-ph def"><img src="${esc(thumb(p))}" alt=""><figcaption>Фото по умолчанию</figcaption></figure>` : '';
+    if (!Array.isArray(p.photos)) p.photos = isNew ? [] : SP.defaultPhotos(p).slice();   // исходные фото становятся обычными — их можно удалить или заменить
     $('#edForm').innerHTML = `
       <div class="adm-card">
         <h3>Основное</h3>
@@ -208,7 +208,7 @@
       <div class="adm-card">
         <h3>Фото</h3>
         <p class="adm-note">Первое фото — главное, оно же в каталоге. Можно выбрать сразу несколько файлов.</p>
-        <div class="adm-photos" id="edPhotos">${defaultPhoto}${(p.photos || []).map((u, i) => `<figure class="adm-ph"><img src="${u}" alt=""><figcaption>${i === 0 ? 'Главное' : `<button type="button" data-main="${i}">Сделать главным</button>`}<button type="button" data-del="${i}">Удалить</button></figcaption></figure>`).join('')}
+        <div class="adm-photos" id="edPhotos">${p.photos.map((u, i) => `<figure class="adm-ph"><img src="${esc(u)}" alt=""><figcaption>${i === 0 ? '<b>Главное</b>' : `<button type="button" data-main="${i}">Сделать главным</button>`}<label class="adm-ph-rep">Заменить<input type="file" accept="image/*" data-rep="${i}" hidden></label><button type="button" data-del="${i}">Удалить</button></figcaption></figure>`).join('')}
           <label class="adm-ph add"><input type="file" accept="image/*" multiple id="edFiles"><span>+ Добавить фото</span></label>
         </div>
       </div>
@@ -237,9 +237,15 @@
     renderPrice();
     $$('#edForm input[name="kind"]').forEach(r => r.addEventListener('change', () => { readForm(); setKind(r.value); renderForm(); }));
     $('#edFiles').addEventListener('change', e => addFiles([...e.target.files]));
+    $('#edPhotos').addEventListener('change', async e => {
+      const i = e.target.dataset.rep; if (i === undefined || !e.target.files[0]) return;
+      readForm();
+      try { cur.photos[+i] = await shrink(e.target.files[0]); } catch (er) { return toast('Не удалось открыть файл'); }
+      renderForm(); toast('Фото заменено. Нажмите «Сохранить».');
+    });
     $('#edPhotos').addEventListener('click', e => {
       const d = e.target.dataset;
-      if (d.del !== undefined) { readForm(); cur.photos = cur.photos || []; cur.photos.splice(+d.del, 1); renderForm(); }
+      if (d.del !== undefined) { if (!confirm('Убрать это фото у товара?')) return; readForm(); cur.photos.splice(+d.del, 1); renderForm(); if (!cur.photos.length) toast('Фото не осталось — на сайте будет заглушка. Добавьте новое фото.'); }
       if (d.main !== undefined) { readForm(); const [x] = cur.photos.splice(+d.main, 1); cur.photos.unshift(x); renderForm(); }
     });
     const del = $('#edDelete'); if (del) del.addEventListener('click', () => { if (!confirm('Удалить товар «' + cur.name + '»?')) return; ADM.added = ADM.added.filter(x => x.id !== cur.id); save(); toast('Товар удалён'); renderList(); show('products'); });
