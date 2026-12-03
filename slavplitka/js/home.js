@@ -2,7 +2,10 @@
 (function () {
   'use strict';
   const { $, cardHTML } = window.UI, SP = window.SP;
-  $('#popularGrid').innerHTML = ['novy', 'stary', 'bruschatka', 'myunhen'].map(SP.byId).map(cardHTML).join('');
+  // «Популярное у покупателей»: товары с галочкой «Хит» в панели, до 4 штук; если хитов меньше — добираем из исходного списка
+  const pop = SP.PRODUCTS.filter(p => p.hit);
+  ['novy', 'stary', 'bruschatka', 'myunhen'].map(SP.byId).forEach(p => { if (p && pop.length < 4 && !pop.includes(p)) pop.push(p); });
+  $('#popularGrid').innerHTML = pop.slice(0, 4).map(cardHTML).join('');
 
   const stage = $('#homeStage'), sw = $('#homeSw');
   const PALETTE = ['malva', 'muskat', 'step', 'listopad-ng'];
