@@ -1,0 +1,45 @@
+window.BOAT_CONFIG = {
+  brand: 'Ваш логотип', slogan: 'демо',
+  model: { id: '420j', engine: 'demo', name: 'Лодка 420 с консолью', type: 'с консолью', size: '4,2 м · 3–4 человека · до 350 кг', note: 'Демо-конструктор: все цены условные. Корпус из ПНД, мотор до 10 л.с.', basePrice: 199000,
+    base: ['Кринолины с утками', 'Рундук в носу и кормовой рундук', 'Передвижная лавка', 'Консоль и ветровое стекло с дверцей', 'Рым в носу, сливная пробка'] },
+  lineup: [
+    { id: 'j', active: true, name: '420 · консоль', price: 199000, img: 'img/thumb-j.webp', href: 'index.html' },
+    { id: 'dc', name: '420 · две консоли', price: 205000, tag: 'по вашему чертежу' },
+    { id: 'dcf', name: '450 · рыболовная', price: 239000, tag: 'по вашему чертежу' },
+  ],
+  graphics: [ { id: 'none', name: 'Без графики' }, { id: 'text', name: 'Ваш логотип' }, { id: 'stripe', name: 'Логотип и полоса' } ],
+  colors: [ { id: 'graphite', name: 'Графит', hex: '#3b3f45' }, { id: 'sand', name: 'Песочный', hex: '#b9a888' }, { id: 'navy', name: 'Синий', hex: '#2c3e5c' }, { id: 'olive', name: 'Хаки', hex: '#5d6448' } ],
+  groups: [
+    { title: 'Конструкция и усиление', items: [
+      { id: 'kring_hatch', name: 'Люки в кринолины', qty: '2 шт.', price: 7500, visual: true },
+      { id: 'redan', name: 'Реданы', qty: '2 шт.', price: 3500, visual: true },
+      { id: 'keelguard', name: 'Кильгард', qty: '1 шт.', price: 4500, visual: true },
+      { id: 'rails', name: 'Леера на капот', qty: '2 шт.', price: 3500, visual: true },
+      { id: 'capot_plate', name: 'Усиление капота под электроякорь и лебёдку', qty: '1 шт.', price: 3500, inner: true, hint: 'внутри корпуса, подсветим на 3D' },
+      { id: 'seat_plates', name: 'Усиление пластинами ПНД под кресла', qty: '2 шт.', price: 3000, inner: true, hint: 'внутри корпуса, подсветим на 3D', needs: 'seats', needsText: 'Сначала добавьте кресло' },
+    ] },
+    { title: 'Оснащение', items: [
+      { id: 'luvers', name: 'Подготовка под люверсы ходового тента', qty: '1 шт.', price: 5500, visual: true },
+      { id: 'floor_aft', name: 'Пол (фанера / ПНД) в заднем рундуке', qty: '1 шт.', price: 3500, visual: true, hint: 'видно, если открыть люк' },
+      { id: 'floor_anchor', name: 'Пол в якорном рундуке', qty: '1 шт.', price: 1500, visual: true, hint: 'видно, если открыть люк' },
+      { id: 'oars', name: 'Вёсла, уключины и подуключины', qty: '2 шт.', price: 6500, visual: true },
+      { id: 'echo_bracket', name: 'Кронштейн крепления эхолота', qty: '1 шт.', price: 500, visual: true },
+      { id: 'speakers', name: 'Подиум для колонок и магнитолы', qty: '1 шт.', price: 5500, visual: true },
+      { id: 'shelf_boxes', name: 'Рундуки в полках и под полками', qty: '1 шт.', price: 5500, visual: true },
+    ] },
+    { title: 'Комфорт', items: [
+      { id: 'echo_tub', name: 'Ванночка под датчик эхолота', qty: '1 шт.', price: 5500, visual: true },
+      { id: 'table', name: 'Столик на полку в кокпит', qty: '1 шт.', price: 3500 },
+      { id: 'bench_box', name: 'Рундук-лавка передвижная', qty: '1 шт.', price: 16500 },
+      { id: 'ladder_plate', name: 'Усиление потопчины под трап', qty: '1 шт.', price: 1500, inner: true, hint: 'внутри корпуса, подсветим на 3D' },
+    ] },
+    { title: 'Дополнительно', items: [
+      { id: 'console', name: 'Консоль моно', qty: '1 шт.', price: 11000, note3d: 'Консоль моно: 3D-вид добавим позже, в смете она учтена' },
+      { id: 'tent_run', name: 'Тент ходовой', qty: '1 шт.', price: 18500, visual: true, off: 'tent_trans' },
+      { id: 'tent_trans', name: 'Тент транспортировочный', qty: '1 шт.', price: 24000, visual: true, off: 'tent_run', hint: 'на 3D закрывает остальные опции' },
+    ] },
+  ],
+  seat: { price: 6500, bases: [ { id: 'tumba', name: 'Тумба (фанера)', price: 3500 }, { id: 'amort', name: 'Амортстойка', price: 9000 } ] },
+  motors: [ { id: '', name: 'Без мотора', price: 0 }, { id: 'hangkai', name: 'Бензиновый 9,9 л.с.', price: 150000 }, { id: 'electric', name: 'Электромотор с румпелем', price: 250000 } ],
+  trailer: { name: 'Прицеп для перевозки', price: null },
+};
