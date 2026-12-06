@@ -1,6 +1,7 @@
 // Панель конструктора: опции, зависимости, цена, ссылка на комплектацию, смета PDF, заявка.
-(function () {
+(async function () {
   'use strict';
+  await window.BOAT_PRICES;   // цены из Google Таблицы (js/prices.js), если она подключена
   const C = window.BOAT_CONFIG, $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const rub = v => v.toLocaleString('ru-RU') + ' ₽';
   const allItems = C.groups.flatMap(g => g.items);
