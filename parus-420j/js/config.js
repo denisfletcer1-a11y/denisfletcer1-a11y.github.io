@@ -2,12 +2,14 @@
 // Цены опций — из прайса «Парус. Наши лодки». basePrice: null — цену лодки уточняем у производителя.
 window.BOAT_CONFIG = {
   brand: 'Парус', slogan: 'Наши лодки',
-  model: { id: '420j', name: 'Парус 420 J', type: 'с консолью', size: '4,2 м · 3–4 человека · до 350 кг', note: 'Корпус из ПНД: днище 8 мм, борта 6 мм. Мотор до 10 л.с. Ветровое остекление, кокпит 2 м. Вес лодки 140 кг.', basePrice: 210000, oldPrice: 249000,
+  model: { id: '420j', engine: 'p420j', name: 'Парус 420 J', type: 'с консолью', size: '4,2 м · 3–4 человека · до 350 кг', note: 'Корпус из ПНД: днище 8 мм, борта 6 мм. Мотор до 10 л.с. Ветровое остекление, кокпит 2 м. Вес лодки 140 кг.', basePrice: 210000, oldPrice: 249000,
     base: ['Кринолины с утками', 'Рундук в носу и кормовой рундук', 'Передвижная лавка', 'Консоль и ветровое стекло с дверцей', 'Рым в носу, сливная пробка'] },
-  // линейка производителя (цены с сайта nashilodki.com); 3D пока только у 420 J
+  // линейка производителя (цены с сайта nashilodki.com); 3D по файлам производителя — 420 J, DC, DCF
   lineup: [
     { id: '370j', name: '370 J', price: 190000, img: 'img/thumb-420j.webp' }, { id: '400j', name: '400 J', price: 197000, img: 'img/thumb-420j.webp' },
-    { id: '420j', name: '420 J', price: 210000, img: 'img/thumb-420j.webp', active: true }, { id: '420dc', name: '420 DC', price: 210000, img: 'img/thumb-420j.webp' },
+    { id: '420j', active: true, name: '420 J', price: 210000, img: 'img/thumb-p420j.webp', href: 'index.html' },
+    { id: '420dc', name: '420 DC', price: 210000, img: 'img/thumb-p420dc.webp', href: 'p420dc.html' },
+    { id: '420dcf', name: '420 DCF', price: 220000, img: 'img/thumb-p420dcf.webp', href: 'p420dcf.html', tag: 'новинка' },
   ],
   graphics: [ { id: 'none', name: 'Без графики' }, { id: 'text', name: 'Надпись' }, { id: 'stripe', name: 'Надпись и полоса' } ],
   // цвет корпуса — как на фото производителя; выбор цвета добавим, когда Ирина пришлёт доступные цвета
@@ -33,8 +35,8 @@ window.BOAT_CONFIG = {
     ] },
     { title: 'Комфорт', items: [
       { id: 'echo_tub', name: 'Ванночка под датчик эхолота', qty: '1 шт.', price: 5000, visual: true },
-      { id: 'table', name: 'Столик на полку в кокпит', qty: '1 шт.', price: 3000, visual: true },
-      { id: 'bench_box', name: 'Рундук-лавка передвижная', qty: '1 шт.', price: 15000, visual: true },
+      { id: 'table', name: 'Столик на полку в кокпит', qty: '1 шт.', price: 3000 },
+      { id: 'bench_box', name: 'Рундук-лавка передвижная', qty: '1 шт.', price: 15000 },
       { id: 'ladder_plate', name: 'Усиление потопчины под трап', qty: '1 шт.', price: 1500, inner: true, hint: 'внутри корпуса, подсветим на 3D' },
     ] },
     { title: 'Дополнительно', items: [
