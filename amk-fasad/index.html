@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>АМК — фасад до и после в 3D</title>
+<meta name="description" content="Мгновенная 3D-визуализация фасада с покрытием АМК: до/после, 8 форм, каталог цветов, расчёт материалов.">
+<style>
+:root{
+  --ink:#1b1c1e; --ink2:#5d5f63; --line:#e5e1d9; --bg:#f5f3ef; --card:#fff;
+  --acc:#fdc500; --acc2:#e9b400; --ok:#2f9e5a; --r:14px;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 var(--font);-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.amk3d{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100vh;height:100dvh}
+
+/* ---------- viewport ---------- */
+.vp{position:relative;overflow:hidden;background:#dfe8ef;touch-action:none;user-select:none;-webkit-user-select:none}
+.vp canvas{display:block;width:100%;height:100%;outline:none}
+.tag{position:absolute;top:14px;padding:7px 12px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.04em;
+  background:rgba(27,28,30,.72);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.tag-l{left:14px}
+.tag-r{right:14px;background:rgba(253,197,0,.94);color:var(--ink)}
+.tag-r b{font-weight:600;letter-spacing:0}
+.split{position:absolute;top:0;bottom:0;width:0;left:50%;pointer-events:none}
+.split::before{content:"";position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 0 18px rgba(0,0,0,.25)}
+.knob{position:absolute;top:50%;left:0;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fff;
+  box-shadow:0 6px 22px rgba(0,0,0,.28);display:grid;place-items:center;pointer-events:auto;cursor:ew-resize;touch-action:none}
+.knob::after{content:"";position:absolute;inset:-14px}
+.knob svg{width:26px;height:26px}
+.knob:active{transform:scale(.96)}
+.hint-drag{position:absolute;left:50%;top:calc(50% + 40px);transform:translateX(-50%);background:rgba(27,28,30,.75);color:#fff;font-size:12px;
+  padding:5px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+.speed{position:absolute;left:14px;bottom:70px;font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.85);color:var(--ink);
+  box-shadow:0 2px 8px rgba(0,0,0,.08);opacity:0;transition:opacity .5s;pointer-events:none}
+.speed.on{opacity:1}
+.views{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:14px;
+  background:rgba(255,255,255,.9);box-shadow:0 6px 20px rgba(0,0,0,.12);max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
+.views::-webkit-scrollbar{display:none}
+.views button{border:0;background:transparent;padding:8px 11px;border-radius:9px;font-size:13px;font-weight:600;white-space:nowrap}
+.views button:hover{background:#f1eee8}
+.views button.on{background:var(--ink);color:#fff}
+.views .sep{width:1px;background:var(--line);margin:4px 2px;flex:none}
+.loader{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#cfe0ee,#eef3f6);transition:opacity .4s;z-index:3}
+.loader.off{opacity:0;pointer-events:none}
+.loader div{font-weight:600;color:var(--ink2);display:flex;align-items:center;gap:10px}
+.loader i{width:18px;height:18px;border-radius:50%;border:3px solid rgba(0,0,0,.12);border-top-color:var(--acc2);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- panel ---------- */
+.panel{overflow-y:auto;background:var(--bg);border-left:1px solid var(--line);padding:18px 18px 28px;scrollbar-width:thin}
+.brand{display:flex;gap:12px;align-items:flex-start;margin-bottom:6px}
+.logo{flex:none;width:46px;height:46px;border-radius:12px;background:var(--acc);display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.02em}
+h1{font-size:19px;line-height:1.2;margin:2px 0 4px}
+.brand p{margin:0;color:var(--ink2);font-size:13px}
+section{background:var(--card);border-radius:var(--r);padding:14px;margin-top:12px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.05em}
+h2 span{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;letter-spacing:0}
+h2 small{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink2);font-size:12px}
+.houses{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.houses button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px 7px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px}
+.houses svg{width:44px;height:32px}
+.houses button.on{border-color:var(--ink);background:#fbfaf7;box-shadow:inset 0 0 0 1px var(--ink)}
+.seg{display:inline-flex;background:#f1eee8;border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 11px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--ink2)}
+.forms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.forms button{border:0;background:none;padding:0;text-align:left;font-size:12px;font-weight:600}
+.forms canvas{display:block;width:100%;aspect-ratio:1;border-radius:10px;outline:2px solid transparent;outline-offset:2px;background:#ddd}
+.forms button.on canvas{outline-color:var(--ink)}
+.forms span{display:block;margin-top:5px}
+.forms em{display:block;font-style:normal;font-weight:500;color:var(--ink2);font-size:11px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin-top:10px}
+.sw{border:0;background:none;padding:0;font-size:11px;font-weight:600;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+.sw i{display:block;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sw.on i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.sw.on{color:var(--ink)}
+.sw b{position:absolute;top:-2px;right:0;width:18px;height:18px;border-radius:50%;background:var(--acc);color:var(--ink);font-size:11px;display:grid;place-items:center}
+.hint{font-size:12px;color:var(--ink2);margin:10px 0 0}
+.calc .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.calc label{font-size:11px;color:var(--ink2);display:flex;flex-direction:column;gap:4px}
+.calc input[type=number]{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:8px 9px;font-weight:600;background:#fff;-moz-appearance:textfield}
+.calc input:focus{outline:none;border-color:var(--ink)}
+.calc .tools{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--ink2);gap:8px;flex-wrap:wrap}
+.linkbtn{border:0;background:none;padding:0;color:#7a5b00;font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:12px}
+.res{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+.res .l{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:6px 0;font-size:13px}
+.res .l span{color:var(--ink2);font-size:12px}
+.res .l b{text-align:right;white-space:nowrap}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.total b{font-size:22px}
+.badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#fff3c4;color:#7a5b00;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.note{font-size:11px;color:var(--ink2);margin:10px 0 0;line-height:1.45}
+.cta{width:100%;margin-top:14px;border:0;border-radius:14px;padding:16px;background:var(--acc);font-weight:800;font-size:16px;box-shadow:0 6px 18px rgba(233,180,0,.35)}
+.cta:hover{background:var(--acc2)}
+.mbar{display:none}
+
+/* ---------- dialog ---------- */
+dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100% - 24px));box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,20,22,.55)}
+.dlg{padding:20px}
+.dlg h3{margin:0 0 4px;font-size:20px}
+.dlg p{margin:0 0 12px;color:var(--ink2);font-size:13px}
+.sum{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-bottom:12px}
+.sum span{color:var(--ink2)}
+.dlg label{display:block;font-size:12px;color:var(--ink2);margin-top:8px}
+.dlg input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:4px;font-size:16px}
+.dlg input:focus{outline:none;border-color:var(--ink)}
+.dlg .btns{display:flex;gap:8px;margin-top:16px}
+.dlg .btns button{flex:1;border:0;border-radius:12px;padding:13px;font-weight:700}
+.dlg .ghost{background:#efece6}
+.dlg .go{background:var(--acc)}
+.err{color:#c0392b;font-size:12px;min-height:16px;margin-top:6px}
+.done pre{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;font:13px/1.5 var(--font);margin:0 0 10px}
+.ok{display:inline-flex;align-items:center;gap:6px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* ---------- mobile ---------- */
+@media (max-width:899px){
+  .amk3d{display:block;height:auto}
+  .vp{height:62vh;height:62svh;min-height:340px}
+  .panel{border-left:0;padding:14px 16px 100px}
+  .tag{top:10px;font-size:12px;padding:6px 10px}
+  .tag-l{left:10px}.tag-r{right:10px;max-width:62%}
+  .speed{bottom:64px;left:10px}
+  .views{bottom:10px}
+  .views button{padding:7px 9px;font-size:12px}
+  .forms{grid-template-columns:repeat(4,1fr);gap:7px}
+  .cta{display:none}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;gap:10px;align-items:center;justify-content:space-between;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);
+    box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+  .mbar small{display:block;color:var(--ink2);font-size:11px}
+  .mbar b{font-size:18px}
+  .mbar button{border:0;border-radius:12px;padding:13px 20px;background:var(--acc);font-weight:800}
+}
+@media (max-width:380px){ .houses button{font-size:11px} .calc .grid{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<div class="amk3d">
+  <div class="vp" id="vp">
+    <canvas id="c" aria-label="3D-модель дома: слева как сейчас, справа с покрытием АМК"></canvas>
+    <div class="tag tag-l">ДО</div>
+    <div class="tag tag-r">ПОСЛЕ · <b id="tagName"></b></div>
+    <div class="split" id="split">
+      <div class="knob" id="knob" role="slider" aria-label="Ползунок до/после" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1b1c1e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg>
+      </div>
+      <div class="hint-drag" id="hintDrag">Тяните ползунок · крутите дом</div>
+    </div>
+    <div class="speed" id="speed"></div>
+    <div class="views" id="views">
+      <button data-v="corner" class="on">3/4</button>
+      <button data-v="front">Фасад</button>
+      <button data-v="side">Сбоку</button>
+      <button data-v="back">Сзади</button>
+      <button data-v="top">Сверху</button>
+      <span class="sep"></span>
+      <button data-s="0">До</button>
+      <button data-s="0.5">50/50</button>
+      <button data-s="1">После</button>
+    </div>
+    <div class="loader" id="loader"><div><i></i>Строим дом…</div></div>
+  </div>
+
+  <aside class="panel">
+    <div class="brand">
+      <div class="logo">АМК</div>
+      <div>
+        <h1>Ваш фасад до и после — за секунду</h1>
+        <p>Без выезда замерщика: выберите дом, форму и цвет панелей. Крутите дом и двигайте ползунок.</p>
+      </div>
+    </div>
+
+    <section>
+      <h2><span>1</span>Дом</h2>
+      <div class="houses" id="houses"></div>
+      <div class="row">Сейчас стены:
+        <div class="seg" id="before"><button data-v="gas" class="on">Газоблок</button><button data-v="plaster">Старая штукатурка</button></div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span>2</span>Форма покрытия</h2>
+      <div class="forms" id="forms"></div>
+    </section>
+
+    <section>
+      <h2><span>3</span>Цвет <small id="colorName"></small></h2>
+      <div class="seg" id="ctabs"><button data-v="mix" class="on">Стандартные миксы</button><button data-v="mono">Однотонные</button><button data-v="custom">Свой микс</button></div>
+      <div class="swatches" id="swatches"></div>
+      <p class="hint" id="chint"></p>
+    </section>
+
+    <section>
+      <h2><span>4</span>Цвет шва</h2>
+      <div class="seg" id="seam"><button data-v="white" class="on">Белый</button><button data-v="black">Чёрный</button></div>
+      <p class="hint">Шов — это клей: белый «Bono» или чёрный «БОЛАРС».</p>
+    </section>
+
+    <section class="calc">
+      <h2><span>5</span>Расчёт материалов</h2>
+      <div class="grid">
+        <label>Периметр стен, м<input type="number" id="inL" min="0" step="0.1" inputmode="decimal"></label>
+        <label>Высота стен, м<input type="number" id="inH" min="0" step="0.05" inputmode="decimal"></label>
+        <label>Окна и двери, м²<input type="number" id="inM" min="0" step="0.1" inputmode="decimal"></label>
+      </div>
+      <div class="tools">
+        <label style="flex-direction:row;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="inR" checked> запас 5% на подрезку</label>
+        <button class="linkbtn" id="fromModel">Взять размеры из 3D-модели</button>
+      </div>
+      <div class="res" id="res"></div>
+      <p class="note">Цены — с amk.ru (декабрь 2026): панели — за лист 0,9 м², клей — 1 мешок на 6 м², грунт-концентрат — 1 л на 25 м². Расчёт ориентировочный, точную сумму назовёт менеджер.</p>
+    </section>
+
+    <button class="cta" id="want">Хочу так</button>
+  </aside>
+</div>
+
+<div class="mbar"><div><small>Ориентировочно</small><b id="mTotal">—</b></div><button id="wantM">Хочу так</button></div>
+
+<dialog id="lead">
+  <form class="dlg" id="leadForm" method="dialog" novalidate>
+    <h3>Заявка на такой фасад</h3>
+    <p>Менеджер перезвонит, уточнит размеры и пришлёт точный расчёт.</p>
+    <div class="sum" id="leadSum"></div>
+    <label>Имя<input id="fName" autocomplete="name" placeholder="Как к вам обращаться"></label>
+    <label>Телефон<input id="fPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (___) ___-__-__"></label>
+    <div class="err" id="fErr"></div>
+    <div class="btns"><button type="button" class="ghost" id="fCancel">Отмена</button><button type="submit" class="go">Отправить заявку</button></div>
+  </form>
+  <div class="dlg done" id="leadDone" hidden>
+    <div class="ok">✓ Заявка собрана</div>
+    <p>Демо-режим: заявка никуда не отправлена. На сайте она уйдёт менеджеру АМК вместе со снимком фасада.</p>
+    <pre id="leadText"></pre>
+    <div class="btns"><button type="button" class="ghost" id="fCopy">Скопировать</button><button type="button" class="go" id="fClose">Готово</button></div>
+  </div>
+</dialog>
+
+<script src="app.js" defer></script>
+</body>
+</html>
