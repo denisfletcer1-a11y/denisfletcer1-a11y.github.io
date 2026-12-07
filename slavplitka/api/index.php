@@ -111,20 +111,46 @@ function saveImage(string $dataUrl, string $dir, string $urlPrefix): ?string {
     return $urlPrefix . $name;
 }
 // документы: PDF, Word, Excel — проверяем по сигнатуре файла, не по названию
+// Документы для скачивания: любой распространённый тип. Расширение берём из имени файла,
+// а содержимое сверяем с этим типом, чтобы под видом документа нельзя было загрузить программу или скрипт.
+function docSignatureOk(string $ext, string $bin): bool {
+    $h = substr($bin, 0, 16);
+    $zip = strncmp($h, "PK\x03\x04", 4) === 0 || strncmp($h, "PK\x05\x06", 4) === 0;
+    $ole = strncmp($h, "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1", 8) === 0;
+    switch ($ext) {
+        case 'pdf': return strncmp($h, '%PDF', 4) === 0;
+        case 'docx': case 'xlsx': case 'pptx': case 'odt': case 'ods': case 'odp': case 'zip': return $zip;
+        case 'doc': case 'xls': case 'ppt': return $ole;
+        case 'rtf': return strncmp($h, '{\rtf', 5) === 0;
+        case 'rar': return strncmp($h, 'Rar!', 4) === 0;
+        case '7z': return strncmp($h, "7z\xBC\xAF\x27\x1C", 6) === 0;
+        case 'djvu': return strncmp($h, 'AT&TFORM', 8) === 0;
+        case 'tif': case 'tiff': return strncmp($h, "II*\0", 4) === 0 || strncmp($h, "MM\0*", 4) === 0;
+        case 'jpg': case 'jpeg': return strncmp($h, "\xFF\xD8\xFF", 3) === 0;
+        case 'png': return strncmp($h, "\x89PNG", 4) === 0;
+        case 'mp4': case 'm4v': case 'mov': return substr($h, 4, 4) === 'ftyp';
+        case 'webm': return strncmp($h, "\x1A\x45\xDF\xA3", 4) === 0;
+        case 'txt': case 'csv': return strpos($bin, "\0") === false && stripos($bin, '<?php') === false;
+    }
+    return false;
+}
 function saveDoc(string $dataUrl): ?string {
-    if (!preg_match('#^data:([\w./+-]+);(?:name=([^;]*);)?base64,(.+)$#s', $dataUrl, $m)) return null;
+    if (!preg_match('#^data:([\w./+-]*);(?:name=([^;]*);)?base64,(.+)$#s', $dataUrl, $m)) return null;
+    $orig = urldecode((string)($m[2] ?? ''));
     $bin = base64_decode($m[3], true);
-    if ($bin === false || strlen($bin) > 50 * 1024 * 1024) return null;
-    $head = substr($bin, 0, 12);
-    if (strncmp($head, '%PDF', 4) === 0) $ext = 'pdf';
-    elseif (substr($head, 4, 4) === 'ftyp') $ext = preg_match('/quicktime|\.mov/i', $m[1] . ($m[2] ?? '')) ? 'mov' : 'mp4';
-    elseif (strncmp($head, "\x1A\x45\xDF\xA3", 4) === 0) $ext = 'webm';
-    elseif (strncmp($head, "PK\x03\x04", 4) === 0) $ext = preg_match('/sheet|excel|xlsx/i', $m[1] . ($m[2] ?? '')) ? 'xlsx' : 'docx';
-    elseif (strncmp($head, "\xD0\xCF\x11\xE0", 4) === 0) $ext = preg_match('/excel|xls/i', $m[1] . ($m[2] ?? '')) ? 'xls' : 'doc';
-    else return null;
+    if ($bin === false || strlen($bin) > 50 * 1024 * 1024) { $GLOBALS['rejected'][] = ($orig ?: 'файл') . ' (больше 50 МБ)'; return null; }
+    $ext = strtolower(pathinfo($orig, PATHINFO_EXTENSION));
+    if ($ext === 'jpeg') $ext = 'jpg';
+    if ($ext === 'tiff') $ext = 'tif';
+    if (!docSignatureOk($ext, $bin)) {
+        // имени нет или оно не совпадает с содержимым — пробуем узнать тип по самому файлу
+        $ext = null;
+        foreach (['pdf', 'docx', 'doc', 'rtf', 'rar', '7z', 'djvu', 'tif', 'jpg', 'png', 'mp4', 'webm'] as $try) if (docSignatureOk($try, $bin)) { $ext = $try; break; }
+        if (!$ext) { $GLOBALS['rejected'][] = $orig ?: 'файл'; return null; }
+    }
     $dir = CONTENT . '/files';
     if (!is_dir($dir)) @mkdir($dir, 0755, true);
-    $base = preg_replace('/[^a-z0-9_-]+/i', '-', translit(urldecode((string)($m[2] ?? '')))) ?: 'document';
+    $base = preg_replace('/[^a-z0-9_-]+/i', '-', translit($orig)) ?: 'document';
     $name = trim(substr($base, 0, 50), '-') . '-' . substr(sha1($bin), 0, 8) . '.' . $ext;
     if (!is_file("$dir/$name")) file_put_contents("$dir/$name", $bin, LOCK_EX);
     return 'content/files/' . $name;
@@ -138,7 +164,7 @@ function translit(string $s): string {
 function extractImages(&$v): void {
     if (is_array($v)) { foreach ($v as &$x) extractImages($x); unset($x); return; }
     if (!is_string($v) || strncmp($v, 'data:', 5) !== 0) return;
-    if (strncmp($v, 'data:image/', 11) === 0) { $v = saveImage($v, CONTENT . '/uploads', 'content/uploads/') ?? ''; return; }
+    if (strncmp($v, 'data:image/', 11) === 0) { $img = saveImage($v, CONTENT . '/uploads', 'content/uploads/'); if ($img) { $v = $img; return; } }   // TIFF и др. — как документ
     $v = saveDoc($v) ?? '';
 }
 
@@ -298,7 +324,7 @@ try {
             }
             foreach (['edits', 'added', 'imgs', 'pages', 'colors', 'settings', 'zones'] as $k) extractImages($adm[$k]);
             writeContent($adm);
-            out(['ok' => true, 'adm' => $adm]);
+            out(['ok' => true, 'adm' => $adm, 'rejected' => $GLOBALS['rejected'] ?? []]);
 
         case 'leads':
             needUser();

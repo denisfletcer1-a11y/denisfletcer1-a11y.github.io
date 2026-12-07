@@ -168,8 +168,9 @@
     if (b.t === 'files') return `<div class="adm-card pb" data-k="${k}">${head('Документы')}
       <label>Заголовок списка<input data-f="title" value="${esc(b.title || '')}" placeholder="Например: Сертификаты"></label>
       <div class="pb-files">${(b.items || []).map((it, j) => `<div class="pb-file" data-j="${j}"><span class="cms-ext">${esc(fileExt(it.url))}</span><input data-f="ftitle" value="${esc(it.title || '')}" placeholder="Название документа">${String(it.url).startsWith('data:') ? '<span class="adm-note">новый файл</span>' : `<a href="${esc(it.url)}" target="_blank" rel="noopener">открыть</a>`}
-        <label class="btn btn-line btn-sm">Заменить<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" data-f="refile" hidden></label><span><button class="adm-x" type="button" data-p="up" title="Выше">↑</button><button class="adm-x" type="button" data-p="down" title="Ниже">↓</button><button class="adm-x" type="button" data-p="del" title="Убрать документ">×</button></span></div>`).join('')}</div>
-      <label class="btn btn-line btn-sm pb-addfile">+ Добавить документ (PDF, Word, Excel)<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" multiple data-f="addfile" hidden></label></div>`;
+        <label class="btn btn-line btn-sm">Заменить<input type="file" data-f="refile" hidden></label><span><button class="adm-x" type="button" data-p="up" title="Выше">↑</button><button class="adm-x" type="button" data-p="down" title="Ниже">↓</button><button class="adm-x" type="button" data-p="del" title="Убрать документ">×</button></span></div>`).join('')}</div>
+      <label class="btn btn-line btn-sm pb-addfile">+ Добавить документы<input type="file" multiple data-f="addfile" hidden></label>
+      <p class="adm-note">Подойдёт любой документ до 40 МБ: PDF, Word, Excel, презентации, OpenOffice, RTF, текст, сканы (JPG, PNG, TIFF, DjVu), архивы ZIP, RAR, 7z. Можно выбрать сразу несколько файлов.</p></div>`;
     if (b.t === 'video') return `<div class="adm-card pb" data-k="${k}">${head('Видео')}
       <label>Заголовок над видео (можно оставить пустым)<input data-f="title" value="${esc(b.title || '')}" placeholder="Например: Видео о заводе"></label>
       <div class="pb-vlist">${(b.items || []).map((it, j) => `<div class="pb-vid" data-j="${j}">
@@ -267,7 +268,7 @@
     try {
       for (const file of e.target.files) {
         if (f === 'addph') { B.items.push({ src: await shrink(file, 1600), cap: '' }); continue; }
-        if (file.size > 20 * 1024 * 1024) { toast('Файл «' + file.name + '» больше 20 МБ — сожмите его'); continue; }
+        if (file.size > 40 * 1024 * 1024) { toast('Файл «' + file.name + '» больше 40 МБ — сожмите его'); continue; }
         const url = (await readFile(file)).replace(';base64,', ';name=' + encodeURIComponent(file.name) + ';base64,');
         if (f === 'addfile') B.items.push({ title: file.name.replace(/\.[^.]+$/, ''), url });
         else B.items[+e.target.closest('[data-j]').dataset.j].url = url;
@@ -326,7 +327,7 @@
   const setPrice = v => { ADM.settings = Object.assign({}, ADM.settings || {}); if (v === undefined) delete ADM.settings.PRICE_FILE; else ADM.settings.PRICE_FILE = v; };
   $('#pfFile').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    if (f.size > 20 * 1024 * 1024) return toast('Файл больше 20 МБ — сожмите его или сохраните в PDF поменьше');
+    if (f.size > 40 * 1024 * 1024) return toast('Файл больше 40 МБ — сожмите его или сохраните в PDF поменьше');
     let url; try { url = (await readFile(f)).replace(';base64,', ';name=' + encodeURIComponent(f.name) + ';base64,'); } catch (er) { return toast('Не удалось открыть файл'); }
     setPrice(url);
     if (save()) { renderPriceFile(); toast('Новый прайс загружен. Покупатели будут скачивать его.'); setTimeout(renderPriceFile, 2500); }

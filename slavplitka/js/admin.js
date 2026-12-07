@@ -32,7 +32,10 @@
     // тексты и картинки страниц правятся на самом сайте — их не отправляем, чтобы не затереть
     const { texts, imgs, ...mine } = ADM;
     saving = api('save', { adm: mine })
-      .then(j => { if (!again) ['edits', 'added', 'settings', 'theme', 'pages', 'colors', 'zones'].forEach(k => { ADM[k] = j.adm[k]; }); })
+      .then(j => {
+        if (!again) ['edits', 'added', 'settings', 'theme', 'pages', 'colors', 'zones'].forEach(k => { ADM[k] = j.adm[k]; });
+        if (j.rejected && j.rejected.length) alert('Эти файлы не загрузились — сайт не смог распознать их как документ, фото или видео:\n\n' + j.rejected.join('\n') + '\n\nСохраните файл в PDF или напишите разработчику.');
+      })
       .catch(e => toast('Не сохранилось: ' + e.message))
       .finally(() => { saving = null; if (again) { again = false; pushServer(); } });
   }
