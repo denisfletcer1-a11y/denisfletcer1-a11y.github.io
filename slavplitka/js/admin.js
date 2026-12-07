@@ -32,7 +32,7 @@
     // тексты и картинки страниц правятся на самом сайте — их не отправляем, чтобы не затереть
     const { texts, imgs, ...mine } = ADM;
     saving = api('save', { adm: mine })
-      .then(j => { if (!again) ['edits', 'added', 'settings', 'theme', 'pages', 'colors'].forEach(k => { ADM[k] = j.adm[k]; }); })
+      .then(j => { if (!again) ['edits', 'added', 'settings', 'theme', 'pages', 'colors', 'zones'].forEach(k => { ADM[k] = j.adm[k]; }); })
       .catch(e => toast('Не сохранилось: ' + e.message))
       .finally(() => { saving = null; if (again) { again = false; pushServer(); } });
   }

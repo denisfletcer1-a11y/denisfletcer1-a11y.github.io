@@ -149,7 +149,7 @@
   // ----- редактор страницы -----
   let curI = -1, cur = null;
   function openPage(i) {
-    curI = i; cur = clone(pages()[i]);
+    curZone = null; curI = i; cur = clone(pages()[i]);
     $('#pgTitleH').textContent = cur.title;
     renderPage(); show('page');
     $$('.adm-nav button').forEach(b => b.classList.toggle('on', b.dataset.sec === 'pages'));
@@ -170,6 +170,14 @@
       <div class="pb-files">${(b.items || []).map((it, j) => `<div class="pb-file" data-j="${j}"><span class="cms-ext">${esc(fileExt(it.url))}</span><input data-f="ftitle" value="${esc(it.title || '')}" placeholder="Название документа">${String(it.url).startsWith('data:') ? '<span class="adm-note">новый файл</span>' : `<a href="${esc(it.url)}" target="_blank" rel="noopener">открыть</a>`}
         <label class="btn btn-line btn-sm">Заменить<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" data-f="refile" hidden></label><span><button class="adm-x" type="button" data-p="up" title="Выше">↑</button><button class="adm-x" type="button" data-p="down" title="Ниже">↓</button><button class="adm-x" type="button" data-p="del" title="Убрать документ">×</button></span></div>`).join('')}</div>
       <label class="btn btn-line btn-sm pb-addfile">+ Добавить документ (PDF, Word, Excel)<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" multiple data-f="addfile" hidden></label></div>`;
+    if (b.t === 'video') return `<div class="adm-card pb" data-k="${k}">${head('Видео')}
+      <label>Заголовок над видео (можно оставить пустым)<input data-f="title" value="${esc(b.title || '')}" placeholder="Например: Видео о заводе"></label>
+      <div class="pb-vlist">${(b.items || []).map((it, j) => `<div class="pb-vid" data-j="${j}">
+        <span class="pb-vsrc" title="${esc(String(it.url).startsWith('data:') ? 'новый файл' : it.url)}">${String(it.url).startsWith('data:') ? '🎞 новый видеофайл' : SP.videoEmbed && SP.videoEmbed(it.url) ? '▶ ' + esc(it.url) : '🎞 ' + esc(String(it.url).split('/').pop())}</span>
+        <input data-f="vcap" value="${esc(it.cap || '')}" placeholder="Подпись под видео">
+        <span><button class="adm-x" type="button" data-p="up" title="Выше">↑</button><button class="adm-x" type="button" data-p="down" title="Ниже">↓</button><button class="adm-x" type="button" data-p="del" title="Убрать видео">×</button></span></div>`).join('') || '<p class="adm-note">Видео пока нет — добавьте ссылку или файл.</p>'}</div>
+      <div class="pb-vadd"><button class="btn btn-main btn-sm" type="button" data-f="addvidurl">+ Видео по ссылке (YouTube, Rutube, VK)</button><label class="btn btn-line btn-sm">+ Загрузить видеофайл (MP4, до 40 МБ)<input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" data-f="addvidfile" hidden></label></div>
+      <p class="adm-note">Большие ролики лучше загрузить на Rutube, VK или YouTube и вставить сюда ссылку — так сайт работает быстрее.</p></div>`;
     if (b.t === 'dealers') return `<div class="adm-card pb" data-k="${k}">${head('Дилеры / контакты')}
       <label>Заголовок над списком (можно оставить пустым)<input data-f="title" value="${esc(b.title || '')}"></label>
       <div class="pb-dl">${(b.items || []).map((it, j) => `<div class="pb-dl-row" data-j="${j}">
@@ -182,23 +190,27 @@
     return '';
   }
   function renderPage() {
-    $('#pgEdit').innerHTML = `<div class="adm-card">
+    const top = curZone ? `<div class="adm-card"><p>Эти блоки показываются внизу страницы «${esc(ZONE_NAMES[curZone] || curZone)}», над подвалом сайта. Добавьте видео, фото, документы или текст и нажмите «Сохранить».</p></div>`
+      : `<div class="adm-card">
         <div class="adm-row"><label>Заголовок страницы<input id="pgT" value="${esc(cur.title)}"></label><label>Название в меню (короче, необязательно)<input id="pgM" value="${esc(cur.menu || '')}"></label></div>
         <label>Вступление под заголовком<textarea id="pgL" rows="2">${esc(cur.lead || '')}</textarea></label>
-        <p class="adm-note">Адрес страницы: stranica.html?p=${esc(cur.slug)}</p></div>
+        <p class="adm-note">Адрес страницы: stranica.html?p=${esc(cur.slug)}</p></div>`;
+    const url = curZone ? curZone + '.html' : 'stranica.html?p=' + encodeURIComponent(cur.slug);
+    $('#pgEdit').innerHTML = top + `
       <div id="pgBlocks">${(cur.blocks || []).map(blockHTML).join('')}</div>
-      <div class="adm-card"><h3>Добавить блок</h3><div class="pb-add"><button class="btn btn-line btn-sm" type="button" data-add="text">+ Текст</button><button class="btn btn-line btn-sm" type="button" data-add="photos">+ Фото</button><button class="btn btn-line btn-sm" type="button" data-add="files">+ Документы</button><button class="btn btn-line btn-sm" type="button" data-add="dealers">+ Дилеры / контакты</button></div></div>
-      <div class="adm-actions pg-save"><button class="btn btn-main" type="button" id="pgSave">Сохранить страницу</button><a class="btn btn-line" href="stranica.html?p=${encodeURIComponent(cur.slug)}" target="_blank" rel="noopener">Открыть на сайте ↗</a></div>`;
+      <div class="adm-card"><h3>Добавить блок</h3><div class="pb-add"><button class="btn btn-line btn-sm" type="button" data-add="text">+ Текст</button><button class="btn btn-line btn-sm" type="button" data-add="photos">+ Фото</button><button class="btn btn-line btn-sm" type="button" data-add="files">+ Документы</button><button class="btn btn-line btn-sm" type="button" data-add="dealers">+ Дилеры / контакты</button><button class="btn btn-line btn-sm" type="button" data-add="video">+ Видео</button></div></div>
+      <div class="adm-actions pg-save"><button class="btn btn-main" type="button" id="pgSave">${curZone ? 'Сохранить блоки' : 'Сохранить страницу'}</button><a class="btn btn-line" href="${url}" target="_blank" rel="noopener">Открыть на сайте ↗</a></div>`;
   }
   // всё, что набрано на экране, — в объект страницы
   function readPage() {
-    cur.title = $('#pgT').value.trim() || cur.title; cur.menu = $('#pgM').value.trim(); cur.lead = $('#pgL').value.trim();
+    if (!curZone) { cur.title = $('#pgT').value.trim() || cur.title; cur.menu = $('#pgM').value.trim(); cur.lead = $('#pgL').value.trim(); }
     $$('#pgBlocks .pb').forEach(el => {
       const b = cur.blocks[+el.dataset.k];
       if (b.t === 'text') b.html = SP.cleanHTML(el.querySelector('.pb-text').innerHTML, true);
       const t = el.querySelector('[data-f=title]'); if (t) b.title = t.value.trim();
       el.querySelectorAll('.pb-ph').forEach(ph => { b.items[+ph.dataset.j].cap = ph.querySelector('[data-f=cap]').value.trim(); });
       el.querySelectorAll('.pb-file').forEach(f => { b.items[+f.dataset.j].title = f.querySelector('[data-f=ftitle]').value.trim(); });
+      el.querySelectorAll('.pb-vid').forEach(r => { b.items[+r.dataset.j].cap = r.querySelector('[data-f=vcap]').value.trim(); });
       el.querySelectorAll('.pb-dl-row').forEach(r => { const it = b.items[+r.dataset.j]; ['zone', 'name', 'phone', 'note'].forEach(n => { it[n] = r.querySelector(`[data-f=${n}]`).value.trim(); }); });
     });
   }
@@ -212,7 +224,14 @@
       return;
     }
     const add = e.target.closest('[data-add]');
-    if (add) { readPage(); cur.blocks.push(add.dataset.add === 'text' ? { t: 'text', html: '<p>Новый текст.</p>' } : { t: add.dataset.add, title: '', items: add.dataset.add === 'dealers' ? [{ zone: '', name: '', phone: '', note: '' }] : [] }); renderPage(); return; }
+    if (add) { readPage(); cur.blocks.push(add.dataset.add === 'text' ? { t: 'text', html: '<p>Новый текст.</p>' } : { t: add.dataset.add, title: '', items: add.dataset.add === 'dealers' ? [{ zone: '', name: '', phone: '', note: '' }] : [], ...(add.dataset.add === 'video' ? { title: 'Видео' } : {}) }); renderPage(); return; }
+    const avu = e.target.closest('[data-f=addvidurl]');
+    if (avu) {
+      const u = (prompt('Вставьте ссылку на видео с YouTube, Rutube или VK (скопируйте её из адресной строки на странице видео)') || '').trim(); if (!u) return;
+      if (!SP.videoEmbed(u)) return toast('Не получилось распознать ссылку. Нужна ссылка на конкретное видео с YouTube, Rutube или VK.');
+      readPage(); cur.blocks[+avu.closest('.pb').dataset.k].items.push({ url: u, cap: '' }); renderPage(); toast('Видео добавлено. Не забудьте «Сохранить».');
+      return;
+    }
     const adl = e.target.closest('[data-f=adddl]');
     if (adl) { readPage(); cur.blocks[+adl.closest('.pb').dataset.k].items.push({ zone: '', name: '', phone: '', note: '' }); renderPage(); return; }
     const bb = e.target.closest('[data-b]');
@@ -233,7 +252,16 @@
     }
   });
   $('#pgEdit').addEventListener('change', async e => {
-    const f = e.target.dataset.f; if (!['addph', 'addfile', 'refile'].includes(f)) return;
+    const f = e.target.dataset.f; if (!['addph', 'addfile', 'refile', 'addvidfile'].includes(f)) return;
+    if (f === 'addvidfile') {
+      const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+      if (file.size > 40 * 1024 * 1024) return toast('Файл больше 40 МБ. Загрузите ролик на Rutube, VK или YouTube и добавьте его по ссылке.');
+      readPage();
+      try { cur.blocks[+e.target.closest('.pb').dataset.k].items.push({ url: (await readFile(file)).replace(';base64,', ';name=' + encodeURIComponent(file.name) + ';base64,'), cap: '' }); }
+      catch (er) { return toast('Не удалось открыть файл'); }
+      renderPage(); toast('Видео добавлено. Нажмите «Сохранить» — загрузка большого файла может занять минуту.');
+      return;
+    }
     readPage();
     const k = +e.target.closest('.pb').dataset.k, B = cur.blocks[k];
     try {
@@ -252,10 +280,39 @@
     e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
   });
   $('#pgEdit').addEventListener('click', e => { if (e.target.id !== 'pgSave') return;
-    readPage(); pages()[curI] = clone(cur); $('#pgTitleH').textContent = cur.title;
+    readPage();
+    if (curZone) { zones()[curZone] = clone(cur.blocks); if (save()) toast('Блоки сохранены. На сайте уже обновилось.'); return; }
+    pages()[curI] = clone(cur); $('#pgTitleH').textContent = cur.title;
     save(); toast('Страница сохранена. На сайте уже обновилось.');
   });
   $('#pgBack').addEventListener('click', () => { renderPages(); show('pages'); });
+
+  // ----- блоки на обычных страницах сайта -----
+  const ZONE_NAMES = { index: 'Главная', catalog: 'Продукция', konstruktor: 'Конструктор', primerka: 'Примерка на фото', about: 'О компании', gallery: 'Галерея', buyers: 'Покупателям', contacts: 'Контакты' };
+  let curZone = null;
+  const zones = () => { if (!ADM.zones || typeof ADM.zones !== 'object' || Array.isArray(ADM.zones)) ADM.zones = clone(window.CMS_ZONES || {}); return ADM.zones; };
+  function renderZones() {
+    const Z = (ADM.zones && !Array.isArray(ADM.zones)) ? ADM.zones : (window.CMS_ZONES || {});
+    $('#zoneList').innerHTML = Object.entries(ZONE_NAMES).map(([k, n]) => {
+      const c = (Z[k] || []).length;
+      return `<button class="btn btn-line btn-sm" type="button" data-zone="${k}">${n}${c ? ` · блоков: ${c}` : ''}</button>`;
+    }).join('');
+  }
+  function openZone(k) {
+    curZone = k; curI = -1; cur = { blocks: clone(zones()[k] || []) };
+    $('#pgTitleH').textContent = 'Блоки на странице «' + (ZONE_NAMES[k] || k) + '»';
+    renderPage(); show('page');
+    $$('.adm-nav button').forEach(b => b.classList.toggle('on', b.dataset.sec === 'pages'));
+  }
+  $('#zoneList').addEventListener('click', e => { const b = e.target.closest('[data-zone]'); if (b) openZone(b.dataset.zone); });
+  // ссылка из режима правки: admin.html#zone=about — сразу открыть блоки этой страницы
+  (function fromHash() {
+    const m = /#(zone|page)=([\w-]+)/.exec(location.hash); if (!m) return;
+    if ($('#adm').hidden) return setTimeout(fromHash, 400);
+    if (m[1] === 'zone' && ZONE_NAMES[m[2]]) openZone(m[2]);
+    else { const i = pages().findIndex(p => p.slug === m[2]); if (i >= 0) openPage(i); }
+    history.replaceState(null, '', location.pathname);
+  })();
 
   // ---------- прайс-лист для скачивания ----------
   const fileName = u => String(u).startsWith('data:') ? decodeURIComponent((/name=([^;]*)/.exec(u) || [])[1] || 'новый файл') : String(u).split('/').pop();
@@ -286,7 +343,7 @@
   // ---------- переходы по меню ----------
   $$('.adm-nav button[data-sec]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.sec === 'colors') renderColors();
-    if (b.dataset.sec === 'pages') renderPages();
+    if (b.dataset.sec === 'pages') { renderPages(); renderZones(); }
     if (b.dataset.sec === 'theme') renderTheme();
     if (b.dataset.sec === 'prices') renderPriceFile();
   }));

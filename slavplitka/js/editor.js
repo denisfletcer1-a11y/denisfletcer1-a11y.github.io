@@ -36,13 +36,14 @@
     document.body.classList.add('sp-editing');
     document.body.insertAdjacentHTML('beforeend', `
       <div class="spe-bar" role="region" aria-label="Режим правки">
-        <div class="spe-txt"><b>Режим правки</b><span>Нажмите на текст, чтобы изменить его, или на фото, чтобы заменить.</span></div>
+        <div class="spe-txt"><b>Режим правки</b><span>${location.pathname.endsWith('stranica.html') ? 'Эта страница меняется в панели: «Страницы и документы».' : 'Нажмите на текст, чтобы изменить его, или на фото, чтобы заменить.'}</span></div>
+        <label class="spe-go">Страница <select id="speGo" aria-label="Перейти на другую страницу сайта"></select></label>
         <button type="button" class="spe-btn spe-save" id="speSave" disabled>Сохранить <i id="speCnt"></i></button>
         <button type="button" class="spe-btn" id="speUndo" disabled>Отменить несохранённое</button>
         <a class="spe-btn" href="admin.html">Панель управления</a>
         <button type="button" class="spe-btn" id="speExit">Выйти из правки</button>
       </div>
-      <div class="spe-tip" id="speTip" hidden><button type="button" id="speReset">↺ Вернуть как было</button></div>
+      <div class="spe-tip" id="speTip" hidden><button type="button" id="speReset">↺ Вернуть как было</button><button type="button" id="speFollow" hidden>↗ Перейти по ссылке</button></div>
       <input type="file" id="speFile" accept="image/*" hidden>
       <div class="spe-toast" id="speToast" role="status" aria-live="polite"></div>`);
     bar = document.querySelector('.spe-bar'); cnt = document.getElementById('speCnt'); tip = document.getElementById('speTip');
@@ -57,6 +58,21 @@
       stop(); location.reload();
     });
     document.getElementById('speReset').addEventListener('click', resetCur);
+    // переход по страницам в режиме правки (ссылки меню сами правятся как текст)
+    const PAGES_LIST = [['index.html', 'Главная'], ['catalog.html', 'Продукция'], ['konstruktor.html', 'Конструктор'], ['primerka.html', 'Примерка на фото'], ['about.html', 'О компании'],
+      ['gallery.html', 'Галерея'], ['buyers.html', 'Покупателям'], ['contacts.html', 'Контакты'], ['politika.html', 'Политика конфиденциальности']]
+      .concat((SP.PAGES || []).map(p => ['stranica.html?p=' + encodeURIComponent(p.slug), p.title + ' (своя страница)']));
+    const file = location.pathname.split('/').pop() || 'index.html';
+    const here = file === 'stranica.html' ? file + '?p=' + encodeURIComponent(new URLSearchParams(location.search).get('p') || '') : file;
+    const go = document.getElementById('speGo');
+    go.innerHTML = PAGES_LIST.map(([u, t]) => `<option value="${u}" ${u === here || (here === '' && u === 'index.html') ? 'selected' : ''}>${t}</option>`).join('');
+    const leave = u => { if (count() && !confirm('Есть несохранённые правки. Перейти без сохранения?')) return false; pend.texts = {}; pend.imgs = {}; pend.drop.clear(); location.href = u; return true; };
+    go.addEventListener('change', () => { if (!leave(go.value)) go.value = here; });
+    document.getElementById('speFollow').addEventListener('click', () => { const a = cur && cur.closest('a[href]'); if (a) leave(a.getAttribute('href')); });
+    // свои блоки на странице — кнопка «изменить в панели»
+    document.querySelectorAll('[data-zone]').forEach(z => {
+      z.insertAdjacentHTML('afterbegin', `<a class="spe-zone" href="admin.html#zone=${z.dataset.zone}">✎ Видео, фото, документы и текст на этой странице — добавить или изменить в панели</a>`);
+    });
     document.getElementById('speFile').addEventListener('change', pickFile);
     addEventListener('beforeunload', e => { if (count()) { e.preventDefault(); e.returnValue = ''; } });
   }
@@ -85,6 +101,7 @@
     if (!el) { if (cur && cur.isContentEditable) cur.blur(); tip.hidden = true; cur = null; return; }
     e.preventDefault(); e.stopPropagation();
     cur = el; showTip(el);
+    const lnk = el.closest('a[href]'); document.getElementById('speFollow').hidden = !(lnk && !/^(#|tel:|mailto:|javascript:)/.test(lnk.getAttribute('href')));
     if (el.tagName === 'IMG') { document.getElementById('speFile').click(); return; }
     if (!el.isContentEditable) {
       el.contentEditable = 'true';

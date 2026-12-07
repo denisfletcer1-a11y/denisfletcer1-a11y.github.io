@@ -1,6 +1,17 @@
 // Страницы, которыми владелец управляет сам (панель → «Страницы»).
 // Это исходное наполнение — с сайта завода slavplitka.ru. После первой правки в панели страницы хранятся на сервере.
 // Блоки: text (абзацы, списки, подзаголовки), photos (фото с подписями), files (документы для скачивания).
+// Блоки на обычных страницах сайта (ключ — имя страницы: about = «О компании», contacts = «Контакты» и т. д.)
+window.CMS_ZONES = {
+  about: [
+    { t: 'video', title: 'Видео о заводе', items: [] },
+    { t: 'text', html: '<h2>Завод на панораме</h2><p>Посмотрите территорию завода и выставочную площадку на 3D-панораме, как будто вы на месте.</p><p><a href="https://www.google.com/maps/@45.2740715,38.12367,3a,90y,30.29h,64.91t/data=!3m8!1e1!3m6!1sAF1QipPeVSZpUj9MDE0rdVzsJ1YJpmPMhgMgxQyIjv6i!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fp%2FAF1QipPeVSZpUj9MDE0rdVzsJ1YJpmPMhgMgxQyIjv6i%3Dw900-h600-k-no-pi25.085396048319325-ya354.33523094714457-ro0-fo100!7i10000!8i5000?entry=ttu">Открыть панораму завода в Google Картах →</a></p>' },
+  ],
+  contacts: [
+    { t: 'text', html: '<h2>Завод на панораме</h2><p><a href="https://www.google.com/maps/@45.2740715,38.12367,3a,90y,30.29h,64.91t/data=!3m8!1e1!3m6!1sAF1QipPeVSZpUj9MDE0rdVzsJ1YJpmPMhgMgxQyIjv6i!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fp%2FAF1QipPeVSZpUj9MDE0rdVzsJ1YJpmPMhgMgxQyIjv6i%3Dw900-h600-k-no-pi25.085396048319325-ya354.33523094714457-ro0-fo100!7i10000!8i5000?entry=ttu">Открыть 3D-панораму территории завода в Google Картах →</a></p>' },
+  ],
+};
+
 window.CMS_PAGES = [
   {
     slug: 'uslugi', title: 'Доставка манипулятором', menu: 'Доставка манипулятором', place: 'footer',

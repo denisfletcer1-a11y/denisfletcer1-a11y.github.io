@@ -21,7 +21,7 @@ $CFG += [
 define('ROOT', dirname(__DIR__));
 define('DATA', ROOT . '/data');
 define('CONTENT', ROOT . '/content');
-define('MAX_BODY', 25 * 1024 * 1024);          // общий размер запроса (фото товаров в base64)
+define('MAX_BODY', 80 * 1024 * 1024);          // общий размер запроса (фото, документы и видео в base64)
 define('MAX_IMAGE', 8 * 1024 * 1024);          // одно фото
 
 header('Content-Type: application/json; charset=utf-8');
@@ -114,9 +114,11 @@ function saveImage(string $dataUrl, string $dir, string $urlPrefix): ?string {
 function saveDoc(string $dataUrl): ?string {
     if (!preg_match('#^data:([\w./+-]+);(?:name=([^;]*);)?base64,(.+)$#s', $dataUrl, $m)) return null;
     $bin = base64_decode($m[3], true);
-    if ($bin === false || strlen($bin) > 20 * 1024 * 1024) return null;
-    $head = substr($bin, 0, 8);
+    if ($bin === false || strlen($bin) > 50 * 1024 * 1024) return null;
+    $head = substr($bin, 0, 12);
     if (strncmp($head, '%PDF', 4) === 0) $ext = 'pdf';
+    elseif (substr($head, 4, 4) === 'ftyp') $ext = preg_match('/quicktime|\.mov/i', $m[1] . ($m[2] ?? '')) ? 'mov' : 'mp4';
+    elseif (strncmp($head, "\x1A\x45\xDF\xA3", 4) === 0) $ext = 'webm';
     elseif (strncmp($head, "PK\x03\x04", 4) === 0) $ext = preg_match('/sheet|excel|xlsx/i', $m[1] . ($m[2] ?? '')) ? 'xlsx' : 'docx';
     elseif (strncmp($head, "\xD0\xCF\x11\xE0", 4) === 0) $ext = preg_match('/excel|xls/i', $m[1] . ($m[2] ?? '')) ? 'xls' : 'doc';
     else return null;
@@ -275,7 +277,7 @@ try {
             if (!is_array($adm)) fail('Нет данных');
             // что не прислали — оставляем как есть (панель шлёт товары/оформление/страницы, правка на сайте — тексты и картинки)
             $old = readContent();
-            foreach (['edits', 'added', 'settings', 'texts', 'imgs', 'theme', 'pages', 'colors'] as $k) if (!array_key_exists($k, $adm)) $adm[$k] = $old[$k] ?? null;
+            foreach (['edits', 'added', 'settings', 'texts', 'imgs', 'theme', 'pages', 'colors', 'zones'] as $k) if (!array_key_exists($k, $adm)) $adm[$k] = $old[$k] ?? null;
             $obj = fn($k) => is_array($adm[$k] ?? null) && $adm[$k] ? $adm[$k] : new stdClass();
             $adm = [
                 'edits' => $obj('edits'),
@@ -286,6 +288,7 @@ try {
                 'theme' => is_array($adm['theme'] ?? null) ? $adm['theme'] : null,
                 'pages' => is_array($adm['pages'] ?? null) ? array_values($adm['pages']) : null,
                 'colors' => is_array($adm['colors'] ?? null) ? $adm['colors'] : null,
+                'zones' => is_array($adm['zones'] ?? null) && $adm['zones'] ? $adm['zones'] : null,   // блоки на обычных страницах
             ];
             if (is_array($adm['colors'])) {
                 $adm['colors'] = [
@@ -293,7 +296,7 @@ try {
                     'added' => array_values(is_array($adm['colors']['added'] ?? null) ? $adm['colors']['added'] : []),
                 ];
             }
-            foreach (['edits', 'added', 'imgs', 'pages', 'colors', 'settings'] as $k) extractImages($adm[$k]);
+            foreach (['edits', 'added', 'imgs', 'pages', 'colors', 'settings', 'zones'] as $k) extractImages($adm[$k]);
             writeContent($adm);
             out(['ok' => true, 'adm' => $adm]);
 
