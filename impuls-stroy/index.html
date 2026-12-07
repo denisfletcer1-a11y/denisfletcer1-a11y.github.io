@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Деревянный дом в 3D — демо</title>
+<style>
+:root{--g:#21402d;--g2:#2f5a3e;--acc:#6fa83f;--wood:#c8935a;--ink:#1f2a24;--mut:#5f6d64;--line:#e3e8e2;--card:#fff;--bg:#f4f1ea}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+#app{display:flex;height:100%}
+#view{position:relative;flex:1;min-width:0;background:linear-gradient(180deg,#8fb6d6 0%,#bcd3e2 45%,#dce6e8 70%,#dce6e8 100%)}
+#c{display:block;width:100%;height:100%;touch-action:none;outline:none}
+.brand{position:absolute;left:18px;top:16px;display:flex;align-items:center;gap:10px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.brand b{font-size:18px;letter-spacing:.2px}
+.brand small{font-size:12px;background:rgba(33,64,45,.75);padding:3px 8px;border-radius:20px;text-shadow:none}
+#cap{position:absolute;left:18px;bottom:96px;max-width:440px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:14px;padding:12px 16px;box-shadow:0 8px 30px rgba(20,40,30,.18)}
+#capN{font-size:12px;color:var(--acc);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+#capT{font-size:19px;font-weight:700;margin:2px 0 4px;color:var(--g)}
+#capS{font-size:13.5px;color:var(--mut)}
+#tl{position:absolute;left:18px;right:18px;bottom:16px;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:14px;padding:10px 12px;box-shadow:0 8px 30px rgba(20,40,30,.18)}
+#play{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:16px;cursor:pointer}
+#play:hover{background:var(--g2)}
+.tlr{flex:1;min-width:0}
+#stages{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:6px}
+.st{border:0;background:none;cursor:pointer;text-align:left;padding:0;color:var(--mut);font:inherit;min-width:0}
+.st em{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e7ebe5;font-style:normal;font-size:11px;font-weight:700;margin-right:4px;vertical-align:middle}
+.st span{font-size:11.5px;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:calc(100% - 26px)}
+.st.done em{background:var(--acc);color:#fff}
+.st.cur em{background:var(--g);color:#fff}
+.st.cur span{color:var(--ink);font-weight:600}
+#slider{width:100%;accent-color:var(--acc)}
+aside{flex:none;width:370px;height:100%;overflow:auto;background:var(--bg);padding:18px 18px 28px;border-left:1px solid var(--line)}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:16px 0 8px}
+h2:first-child{margin-top:0}
+.lead{font-size:20px;font-weight:750;color:var(--g);line-height:1.2}
+.lead+p{color:var(--mut);font-size:13.5px;margin-top:6px}
+#projects{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.proj{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit}
+.proj b{display:block;font-size:14.5px}
+.proj span{font-size:12px;color:var(--mut)}
+.proj.on{border-color:var(--g);box-shadow:0 0 0 2px rgba(33,64,45,.12)}
+#mats{display:grid;gap:6px}
+.mat{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit;text-align:left}
+.mat i{width:22px;height:22px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.mat.on{border-color:var(--g);box-shadow:0 0 0 2px rgba(33,64,45,.12);font-weight:600}
+.calc{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--line)}
+#cName{font-weight:700}
+#cNote{font-size:12.5px;color:var(--mut);margin:2px 0 8px}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:5px 0;border-top:1px dashed var(--line)}
+.row span:first-child{color:var(--mut)}
+.row span:last-child{text-align:right;font-weight:600}
+.price{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#cPrice{font-size:26px;font-weight:800;color:var(--g)}
+.rate{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-top:6px}
+#rate{width:96px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.disc{font-size:11.5px;color:var(--mut);margin-top:6px}
+#cta{width:100%;margin-top:14px;border:0;border-radius:12px;padding:13px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer}
+#ctaBox{display:none;margin-top:8px;font-size:13.5px;background:#eef5e7;border-radius:10px;padding:10px 12px}
+#ctaBox.show{display:block}
+.src{font-size:11.5px;color:var(--mut);margin-top:14px}
+body.shot aside,body.shot .brand,body.shot #cap,body.shot #tl{display:none!important}
+@media (max-width:760px){
+  body{overflow:auto}
+  #app{flex-direction:column;height:auto}
+  #view{flex:none;height:62svh;min-height:380px}
+  aside{width:auto;height:auto;border:0;padding:14px 14px 30px}
+  .brand{left:12px;top:10px}.brand b{font-size:15px}
+  #cap{left:10px;right:10px;bottom:78px;max-width:none;padding:9px 12px}
+  #capT{font-size:16px}#capS{font-size:12.5px}
+  #tl{left:10px;right:10px;bottom:10px;padding:8px 10px}
+  #play{width:42px;height:42px}
+  .st span{display:none}.st{text-align:center}.st em{margin:0}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="view">
+    <canvas id="c" aria-label="3D-модель дома"></canvas>
+    <div class="brand"><b>Импульс-Строй · дом в 3D</b><small>демо</small></div>
+    <div id="cap"><div id="capN"></div><div id="capT"></div><div id="capS"></div></div>
+    <div id="tl">
+      <button id="play" aria-label="Собрать">▶</button>
+      <div class="tlr"><div id="stages"></div><input id="slider" type="range" min="0" max="8" step="0.001" value="0" aria-label="Этап стройки"></div>
+    </div>
+  </div>
+  <aside>
+    <h2>Деревянный дом под ключ</h2>
+    <div class="lead">Посмотрите, как строится ваш дом — от свай до крыши</div>
+    <p>Выберите проект и материал стен. Дом можно вращать пальцем или мышью.</p>
+    <h2>Проект</h2>
+    <div id="projects"></div>
+    <h2>Материал стен</h2>
+    <div id="mats"></div>
+    <h2>Расчёт</h2>
+    <div class="calc">
+      <div id="cName"></div><div id="cNote"></div>
+      <div class="row"><span>Площадь по проекту</span><span id="cArea"></span></div>
+      <div class="row"><span>Габариты (3D)</span><span id="cDims"></span></div>
+      <div class="row"><span>Стены</span><span id="cWall"></span></div>
+      <div class="row"><span>Фундамент</span><span id="cFound"></span></div>
+      <div class="row"><span>Кровля</span><span id="cRoof"></span></div>
+      <div class="price">
+        <div id="cPrice"></div>
+        <label class="rate">Ставка, ₽ за м²: <input id="rate" type="number" min="1000" step="500" inputmode="numeric"></label>
+        <div class="disc">Ставки — пример для демо. Компания подставит свои цены по каждому материалу.</div>
+      </div>
+      <button id="cta">Обсудить проект</button>
+      <div id="ctaBox">Здесь будет форма заявки или телефон компании — подключается к почте, Telegram или CRM.</div>
+    </div>
+    <div class="src">Проекты, площади и состав комплекта — с сайта lesna.ru. Габариты в 3D примерные (по планировкам), объёмы — расчёт по модели.</div>
+  </aside>
+</div>
+<script src="app.js" defer></script>
+</body>
+</html>
