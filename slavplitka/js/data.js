@@ -398,6 +398,15 @@
     });
   }
   if (!document.body.classList.contains('adm-body')) fixPriceLinks();
+  // мессенджеры: ссылки из панели («Контакты»); на рабочем сайте без ссылки кнопка скрыта
+  document.querySelectorAll('[data-msgr]').forEach(btn => {
+    const url = SET[btn.dataset.msgr + '_URL'];
+    if (url && /^https?:\/\//.test(url)) {
+      const a = document.createElement('a');
+      [...btn.attributes].forEach(at => { if (!['type', 'data-demo'].includes(at.name)) a.setAttribute(at.name, at.value); });
+      a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = btn.innerHTML; btn.replaceWith(a);
+    } else if (SERVER) btn.style.display = 'none';
+  });
   const photosOf = p => Array.isArray(p.photos) ? p.photos : defaultPhotos(p);
   const NO_PHOTO = 'img/no-photo.svg';
 

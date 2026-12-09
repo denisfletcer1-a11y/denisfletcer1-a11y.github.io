@@ -71,7 +71,7 @@
     d.querySelectorAll('.m-drop-list a').forEach(a => a.addEventListener('click', () => setMenu(false)));
   });
   const hdr = $('#hdr');
-  const setH = () => { if (hdr) document.documentElement.style.setProperty('--hdr-h', hdr.getBoundingClientRect().bottom + 'px'); };
+  const setH = () => { if (hdr) { document.documentElement.style.setProperty('--hdr-h', hdr.getBoundingClientRect().bottom + 'px'); document.documentElement.style.setProperty('--hdr-hh', hdr.offsetHeight + 'px'); } };
   setH(); addEventListener('resize', setH); addEventListener('scroll', () => { if (body.classList.contains('menu-open')) setH(); }, { passive: true });
   const nav = body.dataset.nav;
   if (nav) $$('.menu a').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));

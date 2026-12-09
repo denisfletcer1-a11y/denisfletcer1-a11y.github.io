@@ -386,12 +386,12 @@
   // ---------- контакты ----------
   function fillSettings() {
     const f = $('#setForm'), s = Object.assign({ PHONE: SP.PHONE, EMAIL: SP.EMAIL, ADDRESS: SP.ADDRESS, HOURS: SP.HOURS }, ADM.settings || {});
-    ['PHONE', 'EMAIL', 'ADDRESS', 'HOURS'].forEach(k => { f.elements[k].value = s[k]; });
+    ['PHONE', 'EMAIL', 'ADDRESS', 'HOURS', 'MAX_URL', 'TG_URL'].forEach(k => { f.elements[k].value = s[k] || ''; });
   }
   $('#setForm').addEventListener('submit', e => {
     e.preventDefault();
     const f = e.target;
-    ADM.settings = Object.assign({}, ADM.settings || {}, ...['PHONE', 'EMAIL', 'ADDRESS', 'HOURS'].map(k => ({ [k]: f.elements[k].value.trim() })));
+    ADM.settings = Object.assign({}, ADM.settings || {}, ...['PHONE', 'EMAIL', 'ADDRESS', 'HOURS', 'MAX_URL', 'TG_URL'].map(k => ({ [k]: f.elements[k].value.trim() })));
     save(); toast('Контакты сохранены');
   });
   $('#admReset').addEventListener('click', () => {
