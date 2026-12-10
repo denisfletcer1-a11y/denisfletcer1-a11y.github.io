@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { GLTFLoader } from "./vendor/loaders/GLTFLoader.js";
 
+document.documentElement.dataset.configuratorReady = "true";
+
 const canvas = document.getElementById("boatCanvas");
 const loading = document.getElementById("loading");
 const viewerError = document.getElementById("viewerError");
