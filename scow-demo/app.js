@@ -18,13 +18,26 @@ const OPTION_DATA = {
 };
 const state = { options: new Set(), hull: "#163d53", scene: "studio", open: { bow: false, console: false }, engineRunning: false, labels: true };
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+let renderer;
+let staticFallback = false;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+} catch (error) {
+  staticFallback = true;
+  console.warn("WebGL is unavailable; showing the rendered preview instead.", error);
+  renderer = { domElement: canvas, shadowMap: {}, setSize() {}, render() {} };
+  viewer.classList.add("static-fallback");
+  viewer.style.setProperty("--preview-image", 'url("./assets/scow-preview.png")');
+  loading.classList.add("done");
+  viewerError.hidden = false;
+  viewerError.textContent = "В этом браузере 3D-просмотр недоступен. Опции и смета работают; откройте стенд в браузере с поддержкой WebGL для вращения модели.";
+}
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#14283a");
 scene.fog = new THREE.Fog("#14283a", 12, 32);
@@ -199,6 +212,9 @@ document.getElementById("toggleLabels").addEventListener("click", () => {
 document.querySelectorAll(".scene-btn").forEach(button => button.addEventListener("click", () => {
   state.scene = button.dataset.scene;
   document.querySelectorAll(".scene-btn").forEach(el => el.classList.toggle("active", el === button));
+  if (staticFallback) {
+    viewer.dataset.previewScene = state.scene;
+  }
   if (state.scene === "water") {
     scene.background.set("#0c354a"); scene.fog.color.set("#0c354a"); water.visible = true; floor.visible = false; rim.color.set("#59b8d5");
   } else if (state.scene === "sunset") {
