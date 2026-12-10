@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07121d">
+  <meta name="description" content="Демонстрационный 3D-конфигуратор плоскодонной лодки: осмотр, опции, открывающиеся рундуки и запуск мотора.">
+  <title>Scow Demo — интерактивный 3D-конфигуратор лодки</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three.module.js"}}
+  </script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Scow Demo">
+        <span class="brand-mark">S</span>
+        <span><b>SCOW / 320</b><small>DEMO CONFIGURATOR</small></span>
+      </a>
+      <div class="top-center"><span class="live-dot"></span> Интерактивная 3D-сборка</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="shareBtn" title="Скопировать ссылку" aria-label="Скопировать ссылку">↗</button>
+        <button class="icon-btn" id="helpBtn" title="Как управлять" aria-label="Как управлять">?</button>
+        <a class="close-link" href="https://denisfletcer1-a11y.github.io/" target="_blank" rel="noopener">Портфолио <span>↗</span></a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="catalog panel">
+        <div class="eyebrow">ПЛОСКОДОННАЯ ЛОДКА · ДЕМО</div>
+        <h1>Соберите<br><em>свою лодку</em></h1>
+        <p class="lead">Меняйте оснащение, открывайте рундуки и рассматривайте модель с любого ракурса.</p>
+
+        <section class="section">
+          <div class="section-heading"><span>01</span><h2>Цвет корпуса</h2></div>
+          <div class="swatches" role="group" aria-label="Цвет корпуса">
+            <button class="swatch active" data-color="#163d53" aria-label="Океан" title="Океан"><i style="--swatch:#163d53"></i><span>Океан</span></button>
+            <button class="swatch" data-color="#b9c3c0" aria-label="Туман" title="Туман"><i style="--swatch:#b9c3c0"></i><span>Туман</span></button>
+            <button class="swatch" data-color="#353a3d" aria-label="Графит" title="Графит"><i style="--swatch:#353a3d"></i><span>Графит</span></button>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-heading"><span>02</span><h2>Оснащение</h2></div>
+          <div class="option-list">
+            <button class="option" data-option="console" aria-pressed="false">
+              <span class="option-icon">⌁</span><span class="option-copy"><b>Рулевая консоль</b><small>стекло · штурвал · бардачок</small></span><span class="switch"></span>
+            </button>
+            <button class="option" data-option="engine" aria-pressed="false">
+              <span class="option-icon">◉</span><span class="option-copy"><b>Подвесной мотор</b><small>демо-модель · с запуском</small></span><span class="switch"></span>
+            </button>
+            <button class="option" data-option="bimini" aria-pressed="false">
+              <span class="option-icon">⌂</span><span class="option-copy"><b>Тент-бимини</b><small>дуги и тканевый верх</small></span><span class="switch"></span>
+            </button>
+            <button class="option" data-option="oars" aria-pressed="false">
+              <span class="option-icon">⟋</span><span class="option-copy"><b>Вёсла и уключины</b><small>комплект для гребли</small></span><span class="switch"></span>
+            </button>
+            <button class="option" data-option="trailer" aria-pressed="false">
+              <span class="option-icon">▱</span><span class="option-copy"><b>Прицеп</b><small>одноосное демо-исполнение</small></span><span class="switch"></span>
+            </button>
+          </div>
+          <div class="demo-prices">Цены в стенде условные, только для показа логики расчёта.</div>
+        </section>
+
+        <section class="section interactive-section">
+          <div class="section-heading"><span>03</span><h2>Интерактивные детали</h2></div>
+          <button class="detail-button" data-hatch="bow">
+            <span class="detail-dot"></span><span><b>Носовой рундук</b><small id="bowState">Открыть крышку</small></span><span class="chevron">↗</span>
+          </button>
+          <button class="detail-button" data-hatch="console" id="consoleDoorBtn" disabled>
+            <span class="detail-dot"></span><span><b>Дверца консоли</b><small id="consoleState">Добавьте консоль</small></span><span class="chevron">↗</span>
+          </button>
+          <button class="engine-button" id="engineBtn" disabled>
+            <span class="engine-lamp"></span><span id="engineLabel">Сначала добавьте мотор</span><span class="engine-glyph">⏻</span>
+          </button>
+        </section>
+      </aside>
+
+      <section class="viewer" id="viewer">
+        <canvas id="boatCanvas" aria-label="Интерактивная 3D-модель плоскодонной лодки"></canvas>
+        <div class="viewer-top">
+          <div class="model-chip"><span class="chip-dot"></span><span>SCOW / 320</span><small>ВИЗУАЛЬНАЯ ДЕМО-МОДЕЛЬ</small></div>
+          <div class="scene-switch" role="group" aria-label="Сцена">
+            <button class="scene-btn active" data-scene="studio">Студия</button>
+            <button class="scene-btn" data-scene="water">На воде</button>
+            <button class="scene-btn" data-scene="sunset">Закат</button>
+          </div>
+        </div>
+        <div class="loading" id="loading"><span class="loader"></span><b>Загружаю 3D-модель</b></div>
+        <div class="viewer-error" id="viewerError" hidden>Не удалось загрузить модель. Запустите сайт через веб-сервер.</div>
+        <div class="model-marker marker-bow" data-hatch="bow"><span>01</span> НОСОВОЙ РУНДУК</div>
+        <div class="model-marker marker-console" data-hatch="console"><span>02</span> КОНСОЛЬ</div>
+        <div class="model-marker marker-engine" data-engine="1"><span>03</span> МОТОР</div>
+        <div class="viewer-bottom">
+          <div class="camera-presets" role="group" aria-label="Ракурс">
+            <button class="preset active" data-view="threequarter">3/4</button>
+            <button class="preset" data-view="bow">Нос</button>
+            <button class="preset" data-view="side">Борт</button>
+            <button class="preset" data-view="stern">Корма</button>
+            <button class="preset" data-view="top">Сверху</button>
+          </div>
+          <div class="view-tools">
+            <button class="tool-btn" id="homeView" title="Начальный ракурс">⌂</button>
+            <button class="tool-btn" id="toggleLabels" title="Показать или скрыть метки">◎</button>
+            <span class="drag-hint"><span>↔</span> Вращайте мышью · колесо — масштаб</span>
+          </div>
+        </div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <aside class="summary panel">
+        <div class="summary-head"><div><div class="eyebrow">ВАША СБОРКА</div><h2>Итог</h2></div><span class="build-count"><b id="buildCount">0</b><small>опций</small></span></div>
+        <div class="summary-boat"><span class="boat-icon">⛵</span><span><b>Scow Demo 320</b><small>плоскодонный тип · 3 места</small></span></div>
+        <div class="summary-list" id="summaryList"><div class="summary-row"><span>Базовая модель</span><b>119 000 ₽</b></div></div>
+        <div class="summary-total"><span>Демо-стоимость</span><strong id="totalPrice">119 000 ₽</strong></div>
+        <div class="summary-actions">
+          <button class="primary-btn" id="printBtn">Смета сборки <span>↓</span></button>
+          <button class="secondary-btn" id="resetBtn">Сбросить опции</button>
+        </div>
+        <div class="summary-note"><span class="info-icon">i</span><p>Учебная демонстрация конструктора. Размеры и цены приблизительные, модель не предназначена для постройки.</p></div>
+        <div class="source-card">
+          <div class="source-line"><span class="source-mark">CC</span><div><b>Открытый чертёж</b><small>Flat Bottom Boat Scow-Type</small></div></div>
+          <a href="https://en.oho.wiki/wiki/Flat_Bottom_Boat_Scow-Type" target="_blank" rel="noopener">Источник и лицензия CC BY-SA 4.0 <span>↗</span></a>
+        </div>
+      </aside>
+    </main>
+    <footer class="footer"><span>SCOW / 320 · DEMO</span><span>Модель — упрощённая 3D-адаптация открытого scow-плана</span><span><a href="./README.md">О проекте</a></span></footer>
+  </div>
+  <dialog id="helpDialog">
+    <form method="dialog" class="help-card">
+      <button class="dialog-close" aria-label="Закрыть">×</button>
+      <div class="eyebrow">УПРАВЛЕНИЕ</div><h2>Осматривайте лодку</h2>
+      <p>Зажмите левую кнопку и вращайте модель. Колесо меняет масштаб, правой кнопкой можно сдвигать сцену.</p>
+      <p>Включайте оснащение в списке. Носовая крышка и дверца консоли открываются отдельно; мотор запускается кнопкой питания.</p>
+      <button class="primary-btn">Понятно</button>
+    </form>
+  </dialog>
+</body>
+</html>
