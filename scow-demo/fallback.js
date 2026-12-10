@@ -19,7 +19,7 @@
     viewer.style.setProperty("--preview-image", 'url("./assets/scow-preview.png")');
     loading.classList.add("done");
     error.hidden = false;
-    error.textContent = "В этом просмотрщике 3D-модуль не запустился. Здесь доступен рендер лодки, опции и смета; полный 3D-просмотр — в браузере с поддержкой WebGL и ES-модулей.";
+    error.textContent = "3D-модуль не запустился. Здесь доступны рендер лодки, опции и смета. Проверьте поддержку WebGL и ES-модулей, затем перезагрузите страницу.";
 
     const options = new Set();
     const open = { bow: false, console: false };
