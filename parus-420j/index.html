@@ -107,22 +107,22 @@
 </div>
 
 <dialog class="dlg" id="dlg">
-  <form method="dialog" id="leadForm">
+  <form id="leadForm">
     <h3>Узнать сроки и доставку</h3>
     <p>Менеджер получит вашу комплектацию и перезвонит.</p>
     <label>Имя<input name="name" required autocomplete="name"></label>
     <label>Телефон<input name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+7"></label>
     <label class="chk"><input type="checkbox" name="agree" required> Согласен на обработку персональных данных</label>
     <div class="tbtns"><button type="button" class="btn ghost" id="dlgClose">Отмена</button><button class="btn accent" type="submit">Отправить</button></div>
-    <p class="note">Демо: в рабочей версии заявка уходит менеджеру на почту или в мессенджер.</p>
+    <p class="note" id="leadContacts"></p>
   </form>
 </dialog>
 
 <div class="print" id="print"></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="js/config.js?v=12"></script>
+<script src="js/config.js?v=13"></script>
 <script src="js/prices.js?v=2"></script>
-<script src="js/boat3d.js?v=35"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/boat3d.js?v=37"></script>
+<script src="js/app.js?v=18"></script>
 </body>
 </html>

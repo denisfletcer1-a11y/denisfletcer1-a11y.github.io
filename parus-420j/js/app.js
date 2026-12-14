@@ -161,7 +161,25 @@
   const phone = $('#leadForm input[name=phone]');
   const checkPhone = () => { const d = phone.value.replace(/\D/g, ''); phone.setCustomValidity(d.length >= 10 && d.length <= 12 ? '' : 'Введите номер полностью, например +7 900 123-45-67'); };
   phone.addEventListener('input', checkPhone); checkPhone();
-  $('#leadForm').addEventListener('submit', () => { toast('Спасибо! Менеджер свяжется с вами'); });
+  // заявка уходит на почту производителя через FormSubmit (formsubmit.co); при сбое — показываем контакты
+  if (C.leadEmail || C.leadMax) $('#leadContacts').innerHTML = 'Или напишите нам: ' + [C.leadEmail && `<a href="mailto:${C.leadEmail}">${C.leadEmail}</a>`, C.leadMax && `MAX ${C.leadMax}`].filter(Boolean).join(' · ');
+  $('#leadForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, btn = f.querySelector('button[type=submit]'), p = price();
+    if (!C.leadEmail) { dlg.close(); toast('Спасибо! Менеджер свяжется с вами'); return; }
+    btn.disabled = true; btn.textContent = 'Отправляем…';
+    const data = { _subject: 'Заявка с конструктора: ' + C.model.name, _template: 'table', _captcha: 'false',
+      'Имя': f.elements['name'].value, 'Телефон': f.elements['phone'].value, 'Модель': C.model.name,
+      'Комплектация': p.rows.map(r => '• ' + r[0] + ' — ' + (r[1] == null ? 'по запросу' : r[1] ? rub(r[1]) : 'в базе')).join('\n'),
+      'Итого': rub(p.sum), 'Ссылка на комплектацию': location.href };
+    try {
+      const r = await fetch('https://formsubmit.co/ajax/' + C.leadEmail, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+      if (!r.ok) throw new Error(r.status);
+      dlg.close(); f.reset(); checkPhone(); toast('Спасибо! Заявка отправлена, менеджер свяжется с вами');
+    } catch (err) {
+      toast('Не удалось отправить. Напишите нам: ' + [C.leadEmail, C.leadMax && 'MAX ' + C.leadMax].filter(Boolean).join(', '));
+    } finally { btn.disabled = false; btn.textContent = 'Отправить'; }
+  });
 
   readHash(); update();
 })();
