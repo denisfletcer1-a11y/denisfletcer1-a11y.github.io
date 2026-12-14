@@ -9,10 +9,10 @@ window.BOAT_CONFIG = {
   // линейка производителя (цены с сайта nashilodki.com); 3D по файлам производителя — 420 J, DC, DCF, R
   lineup: [
     { id: '370j', name: '370 J', price: 190000, img: 'img/thumb-420j.webp' }, { id: '400j', name: '400 J', price: 197000, img: 'img/thumb-420j.webp' },
-    { id: '420j', name: '420 J', price: 210000, img: 'img/thumb-p420j.webp', href: 'index.html' },
-    { id: '420dc', name: '420 DC', price: 210000, img: 'img/thumb-p420dc.webp', href: 'p420dc.html' },
-    { id: '420dcf', active: true, name: '420 DCF', price: 220000, img: 'img/thumb-p420dcf.webp', href: 'p420dcf.html', tag: 'новинка' },
-    { id: '420r', name: '420 R', price: 175000, img: 'img/thumb-p420r.webp', href: 'p420r.html', tag: 'румпель' },
+    { id: '420j', name: '420 J', price: 210000, img: 'img/thumb-p420j.webp?v=2', href: 'index.html' },
+    { id: '420dc', name: '420 DC', price: 210000, img: 'img/thumb-p420dc.webp?v=2', href: 'p420dc.html' },
+    { id: '420dcf', active: true, name: '420 DCF', price: 220000, img: 'img/thumb-p420dcf.webp?v=2', href: 'p420dcf.html', tag: 'новинка' },
+    { id: '420r', name: '420 R', price: 175000, img: 'img/thumb-p420r.webp?v=2', href: 'p420r.html', tag: 'румпель' },
   ],
   graphics: [ { id: 'none', name: 'Без графики' }, { id: 'text', name: 'Надпись' }, { id: 'stripe', name: 'Надпись и полоса' } ],
   // цвет корпуса — как на фото производителя; выбор цвета добавим, когда Ирина пришлёт доступные цвета
