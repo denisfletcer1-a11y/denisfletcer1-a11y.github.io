@@ -249,3 +249,86 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
 .toast { opacity: 0; visibility: hidden; transform: translate(-50%, 200%); transition: transform .3s, opacity .3s, visibility .3s; bottom: calc(24px + env(safe-area-inset-bottom)); }
 .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 @media (max-width: 900px) { .toast { bottom: calc(130px + env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); text-align: center; } }
+
+/* ===================== Тема «Наши Лодки» (стиль nashilodki.com, 14.12.2026) =====================
+   Светлый фон, шрифт Lato, основной цвет #34495E (меню и кнопки сайта), цены — красные #FF3131,
+   «видно на 3D» — зелёный #27AE60, логотип — красный/синий парус. */
+:root { --bg: #f4f6f8; --bg2: #ffffff; --bg3: #f3f5f7; --line: #e1e6eb; --tx: #1b1b1b; --mut: #6b7684;
+  --acc: #34495e; --acc2: #2c3e50; --price: #ff3131; --ok: #27ae60; --red: #da181f; --blue: #284f9b; --r: 15px; }
+body { font-family: Lato, "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.view { background: radial-gradient(120% 90% at 45% 35%, #ffffff 0%, #eef1f4 55%, #dfe4e9 100%); }
+.vh { text-shadow: none; }
+.brand { gap: 10px; }
+.brand img { width: 30px; height: 48px; display: block; }
+.brand b { font-style: italic; font-weight: 700; letter-spacing: 0; font-size: 20px; color: #212121; text-transform: none; }
+.brand small { color: var(--mut); font-style: normal; font-size: 12px; letter-spacing: .02em; }
+.vh h1 { color: var(--tx); font-weight: 900; }
+.sum { color: var(--mut); }
+.load span { border-color: #d5dbe1; border-top-color: var(--acc); }
+.hint { background: rgba(255, 255, 255, .92); border-color: var(--line); color: var(--mut); box-shadow: 0 2px 10px rgba(52, 73, 94, .08); }
+.hint.act { color: var(--acc); border-color: var(--acc); }
+.views, .modes, .envs { background: rgba(255, 255, 255, .94); border-color: var(--line); box-shadow: 0 2px 12px rgba(52, 73, 94, .10); }
+.views button, .modes button, .envs button { color: var(--acc); }
+.views button:hover, .modes button:hover, .envs button:hover { color: var(--acc2); background: #eef2f6; }
+.modes button.on, .views button.on, .envs button.on { background: var(--acc); color: #fff; }
+.b3d-dim { background: var(--acc); color: #fff; }
+.panel { background: var(--bg2); border-left-color: var(--line); }
+.scroll { scrollbar-color: #c7ced6 transparent; }
+.blk h2 { color: var(--tx); font-weight: 700; }
+.blk h2 i { color: var(--red); }
+.model { border-color: var(--acc); background: #f7f9fb; }
+.model span { color: var(--acc); }
+.model em { color: var(--price); font-weight: 700; }
+.model em s { color: #a2abb5; }
+.colors button { border-color: var(--line); }
+.seg { background: var(--bg3); }
+.seg button { color: var(--acc); }
+.seg button.on { background: var(--acc); color: #fff; }
+.opt { background: #fff; border-color: var(--line); }
+.opt:hover { border-color: #b9c3cd; }
+.opt b { color: var(--tx); }
+.opt .pr { color: var(--mut); }
+.opt[aria-pressed="true"] { border-color: var(--acc); background: #f2f5f8; }
+.opt[aria-pressed="true"] .pr { color: var(--price); }
+.opt .eye { color: var(--ok); }
+.opt .sw { background: #cfd6de; }
+.opt .sw::after { background: #fff; }
+.opt[aria-pressed="true"] .sw { background: var(--acc); }
+.row-q { background: var(--bg3); }
+.row-q em { color: var(--price); }
+.cnt button { background: #fff; border-color: var(--line); color: var(--acc); }
+.chips button { background: #fff; border-color: var(--line); color: var(--acc); }
+.chips button.on { border-color: var(--acc); background: var(--acc); color: #fff; }
+.total { background: #fff; border-top-color: var(--line); box-shadow: 0 -6px 20px rgba(52, 73, 94, .06); }
+.trow b { color: var(--price); font-weight: 900; }
+.comp ul, .base { color: #3b4650; }
+.btn { border-radius: var(--r); font-weight: 700; }
+.btn.accent { background: var(--acc); color: #fff; }
+.btn.accent:hover { background: var(--acc2); }
+.btn.ghost { background: #fff; border: 1.5px solid var(--acc); color: var(--acc); }
+.btn.ghost:hover { background: #eef2f6; }
+.dlg { background: #fff; color: var(--tx); border-color: var(--line); }
+.dlg::backdrop { background: rgba(27, 27, 27, .45); }
+.dlg input:not([type=checkbox]) { background: #fff; border-color: #cfd6de; color: var(--tx); }
+.toast { background: var(--acc); color: #fff; }
+.lu { background: #fff; border-color: var(--line); }
+.lu.on { border-color: var(--acc); background: #f2f5f8; } .lu.on span { color: var(--price); }
+.lu span { color: var(--tx); }
+.lu small { color: #fff; background: var(--red); border-radius: 4px; padding: 0 4px; justify-self: center; }
+.lu:disabled small { background: none; color: var(--mut); }
+.eng.on { border-color: var(--ok); color: var(--ok); }
+.hlist button { background: #fff; border-color: var(--line); color: var(--acc); }
+.hlist button.on { border-color: var(--acc); background: var(--acc); color: #fff; }
+.b3d-hot { border-color: var(--acc); background: rgba(52, 73, 94, .16); box-shadow: 0 0 0 3px rgba(255, 255, 255, .7); }
+.b3d-hot::after { border-color: var(--acc); }
+.b3d-hot:hover { background: rgba(52, 73, 94, .32); }
+.b3d-hot.open { background: var(--acc); border-color: #fff; }
+button:focus-visible, summary:focus-visible, input:focus-visible { outline-color: var(--acc); }
+@media (max-width: 900px) {
+  .tools { background: rgba(255, 255, 255, .95); border-color: var(--line); box-shadow: 0 2px 12px rgba(52, 73, 94, .10); }
+  .views, .modes { background: none; box-shadow: none; }
+  .total { box-shadow: 0 -6px 20px rgba(52, 73, 94, .10); }
+  .comp summary { color: var(--acc); }
+  .comp[open] ul { background: #fff; box-shadow: 0 -10px 30px rgba(52, 73, 94, .18); }
+  .brand img { width: 22px; height: 36px; } .brand b { font-size: 16px; }
+}
