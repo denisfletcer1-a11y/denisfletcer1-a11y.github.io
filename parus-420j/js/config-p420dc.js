@@ -4,8 +4,8 @@ window.BOAT_CONFIG = {
   brand: 'Парус', slogan: 'Наши лодки',
   // Google Таблица цен (Файл → Поделиться → Опубликовать в интернете → CSV); пусто — цены ниже
   pricesUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTmt1K7tiP9eU3hs_0icG-gcpbBo3NAqCKV_YK_6s4hrUTpKDCutio47Pz5hoQg1O8FSutv9cPqtK5V/pub?gid=2071165877&single=true&output=csv',
-  model: { id: '420dc', engine: 'p420dc', name: 'Парус 420 DC', type: 'две консоли', size: '4,2 м · 3–4 человека · до 350 кг', note: 'Корпус из ПНД. Две консоли с ветровым стеклом и проходом в нос. 3D — по файлу производителя. Состав опций уточняется.', basePrice: 210000,
-    base: ['Две консоли с ветровым стеклом и проходом в нос', 'Носовой рундук-сиденье', 'Якорный рундук', 'Кормовой рундук на 2 отсека', 'Утки на корме'] },
+  model: { id: '420dc', engine: 'p420dc', name: 'Парус 420 DC', type: 'две консоли', size: '4,2 м · 3–4 человека · до 350 кг', note: 'Корпус из ПНД. Две консоли с ветровым стеклом и проходом в нос. 3D — по файлу производителя.', basePrice: 210000,
+    base: ['Две консоли с ветровым стеклом и проходом в нос', 'Носовой рундук-сиденье', 'Якорный рундук', 'Кормовой рундук на 2 отсека', 'Фанерный пол и передвижная лавка', 'Петли, замки, утки (4 шт.), рымы (3 шт.), сливная пробка', 'Площадки под помпу, эхолот и машинку', 'Комплект нержавеющего крепежа'] },
   // линейка производителя (цены с сайта nashilodki.com); 3D по файлам производителя — 420 J, DC, DCF
   lineup: [
     { id: '370j', name: '370 J', price: 190000, img: 'img/thumb-420j.webp' }, { id: '400j', name: '400 J', price: 197000, img: 'img/thumb-420j.webp' },
@@ -16,25 +16,42 @@ window.BOAT_CONFIG = {
   graphics: [ { id: 'none', name: 'Без графики' }, { id: 'text', name: 'Надпись' }, { id: 'stripe', name: 'Надпись и полоса' } ],
   // цвет корпуса — как на фото производителя; выбор цвета добавим, когда Ирина пришлёт доступные цвета
   colors: [ { id: 'graphite', name: 'Графит', hex: '#3b3f45' } ],
-  // группы опций; visual — есть на 3D; needs — зависимость
+  // группы опций — по заказ-наряду производителя (14.12.2026); visual — есть на 3D; needs — зависимость; off — взаимоисключение
   groups: [
     { title: 'Конструкция и усиление', items: [
       { id: 'redan', name: 'Реданы', qty: '2 шт.', price: 3000, visual: true },
       { id: 'keelguard', name: 'Кильгард', qty: '1 шт.', price: 4000, visual: true },
-      { id: 'seat_plates', name: 'Усиление пластинами ПНД под кресла', qty: '2 шт.', price: 2500, inner: true, hint: 'внутри корпуса, подсветим на 3D', needs: 'seats', needsText: 'Сначала добавьте кресло' },
-      { id: 'ladder_plate', name: 'Усиление потопчины под трап', qty: '1 шт.', price: 1500, inner: true, hint: 'внутри корпуса, подсветим на 3D' },
+      { id: 'kring', name: 'Установка кринолинов', qty: '2 шт.', price: 10000 },
+      { id: 'ladder_plate', name: 'Усиление потопчины под лестницу', qty: '1 шт.', price: 1500, inner: true, hint: 'внутри корпуса, подсветим на 3D' },
     ] },
     { title: 'Оснащение', items: [
       { id: 'luvers', name: 'Подготовка под люверсы ходового тента', qty: '1 шт.', price: 5000, visual: true },
-      { id: 'floor_aft', name: 'Пол (фанера / ПНД) в заднем рундуке', qty: '1 шт.', price: 3000, visual: true, hint: 'видно, если открыть люк' },
-      { id: 'floor_anchor', name: 'Пол в якорном рундуке', qty: '1 шт.', price: 1500, visual: true, hint: 'видно, если открыть люк' },
-      { id: 'oars', name: 'Вёсла, уключины и подуключины', qty: '2 шт.', price: 6000, visual: true },
-      { id: 'echo_bracket', name: 'Кронштейн крепления эхолота', qty: '1 шт.', price: 500, visual: true },
       { id: 'echo_tub', name: 'Ванночка под датчик эхолота', qty: '1 шт.', price: 5000, visual: true },
+      { id: 'floor_aft', name: 'Пол фанерный в заднем рундуке', qty: '1 шт.', price: 3000, visual: true, hint: 'видно, если открыть люк' },
+      { id: 'floor_anchor', name: 'Пол в якорном рундуке', qty: '1 шт.', price: 1500, visual: true, hint: 'видно, если открыть люк' },
+      { id: 'oars', name: 'Вёсла, уключины и подуключины', qty: '2 шт.', price: 8000, visual: true },
+      { id: 'tow', name: 'Крепления для буксира лыжника и ватрушки', qty: '2 шт.', price: 4000 },
+      { id: 'shelf_boxes', name: 'Рундуки в полках и под полкой', qty: '1 шт.', price: 5000 },
+      { id: 'speakers', name: 'Подиум для колонок и магнитолы', qty: '1 шт.', price: 5000 },
+    ] },
+    { title: 'Комфорт', items: [
+      { id: 'bench_box', name: 'Рундук-лавка передвижная', qty: '1 шт.', price: 15000 },
+      { id: 'sofa_split', name: 'Диван на задний рундук, раздельный', qty: '1 шт.', price: 22000, off: 'sofa_solid' },
+      { id: 'sofa_solid', name: 'Диван на задний рундук, цельный', qty: '1 шт.', price: 18000, off: 'sofa_split' },
+    ] },
+    { title: 'Дополнительно', items: [
+      { id: 'film', name: 'Оклейка бортов плёнкой с 2 сторон', qty: '1 шт.', price: 19000 },
+      { id: 'tent_run', name: 'Тент ходовой', qty: '1 шт.', price: 72000, off: 'tent_trans' },
+      { id: 'tent_trans', name: 'Тент транспортировочный', qty: '1 шт.', price: 3000, off: 'tent_run' },
+    ] },
+    { title: 'Прицеп: дополнительно', items: [
+      { id: 'tr_straps', name: 'Автоматические стяжки', qty: '3 шт.', price: 10000, needs: 'trailer', needsText: 'Сначала выберите прицеп' },
+      { id: 'tr_rollers', name: 'Ролики на ложементы', qty: '2 шт.', price: 5000, needs: 'trailer', needsText: 'Сначала выберите прицеп' },
+      { id: 'tr_setup', name: 'Настройка прицепа', qty: '1 шт.', price: 1000, needs: 'trailer', needsText: 'Сначала выберите прицеп' },
     ] },
   ],
-  seat: { price: 6000, bases: [ { id: 'tumba', name: 'Тумба (фанера)', price: 3000 }, { id: 'amort', name: 'Амортстойка', price: 8000 } ] },
-  // моторы и прицеп — цены уточняем у производителя (null — «по запросу»)
-  motors: [ { id: '', name: 'Без мотора', price: 0 }, { id: 'hangkai', name: 'Hangkai T9.9, 2-тактный', price: 165000 }, { id: 'electric', name: 'Электромотор EZ-X10T с румпелем', price: 279000 } ],
-  trailer: { name: 'Прицеп для перевозки', price: null },
+  seat: { price: 6000, bases: [ { id: 'tumba', name: 'Тумба под кресло (фанера)', price: 3000 } ] },
+  // моторы и прицеп — по заказ-наряду производителя
+  motors: [ { id: '', name: 'Без мотора', price: 0 }, { id: 'hangkai', name: 'Ханкай 9.9-20, комплект', price: 175000 }, { id: 'hangkai30', name: 'Ханкай 9.9-30, комплект', price: 195000 }, { id: 'hangkai40', name: 'Ханкай 9.9-40, комплект', price: 223000 } ],
+  trailer: { name: 'Прицеп «Русич 450»', price: 77000 },
 };

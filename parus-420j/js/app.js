@@ -86,7 +86,7 @@
     $$('#colors button').forEach(b => b.setAttribute('aria-checked', b.dataset.c === S.color));
     $$('.opt').forEach(b => {
       const it = allItems.find(i => i.id === b.dataset.o);
-      const blocked = it.needs && (it.needs === 'seats' ? !S.seats : !S.opts.has(it.needs));
+      const blocked = it.needs && (it.needs === 'seats' ? !S.seats : it.needs === 'trailer' ? !S.trailer : !S.opts.has(it.needs));
       if (blocked) S.opts.delete(it.id);
       b.disabled = !!blocked; b.querySelector('.need').textContent = blocked ? ' · ' + it.needsText : '';
       b.setAttribute('aria-pressed', S.opts.has(it.id));

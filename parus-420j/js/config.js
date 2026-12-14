@@ -5,7 +5,7 @@ window.BOAT_CONFIG = {
   // Google Таблица цен (Файл → Поделиться → Опубликовать в интернете → CSV); пусто — цены ниже
   pricesUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTmt1K7tiP9eU3hs_0icG-gcpbBo3NAqCKV_YK_6s4hrUTpKDCutio47Pz5hoQg1O8FSutv9cPqtK5V/pub?gid=2071165877&single=true&output=csv',
   model: { id: '420j', engine: 'p420j', name: 'Парус 420 J', type: 'с консолью', size: '4,2 м · 3–4 человека · до 350 кг', note: 'Корпус из ПНД: днище 8 мм, борта 6 мм. Мотор до 10 л.с. Ветровое остекление, кокпит 2 м. Вес лодки 140 кг.', basePrice: 210000, oldPrice: 249000,
-    base: ['Кринолины с утками', 'Рундук в носу и кормовой рундук', 'Передвижная лавка', 'Консоль и ветровое стекло с дверцей', 'Рым в носу, сливная пробка'] },
+    base: ['Рундук в носу и кормовой рундук', 'Консоль и ветровое стекло с дверцей', 'Фанерный пол и передвижная лавка', 'Петли, замки, утки (4 шт.), рымы (3 шт.), сливная пробка', 'Площадки под помпу, эхолот и машинку', 'Комплект нержавеющего крепежа'] },
   // линейка производителя (цены с сайта nashilodki.com); 3D по файлам производителя — 420 J, DC, DCF
   lineup: [
     { id: '370j', name: '370 J', price: 190000, img: 'img/thumb-420j.webp' }, { id: '400j', name: '400 J', price: 197000, img: 'img/thumb-420j.webp' },
@@ -16,39 +16,46 @@ window.BOAT_CONFIG = {
   graphics: [ { id: 'none', name: 'Без графики' }, { id: 'text', name: 'Надпись' }, { id: 'stripe', name: 'Надпись и полоса' } ],
   // цвет корпуса — как на фото производителя; выбор цвета добавим, когда Ирина пришлёт доступные цвета
   colors: [ { id: 'graphite', name: 'Графит', hex: '#3b3f45' } ],
-  // группы опций; visual — есть на 3D; needs — зависимость
+  // группы опций — по заказ-наряду производителя (14.12.2026); visual — есть на 3D; needs — зависимость; off — взаимоисключение
   groups: [
     { title: 'Конструкция и усиление', items: [
-      { id: 'kring_hatch', name: 'Люки в кринолины', qty: '2 шт.', price: 7000, visual: true },
       { id: 'redan', name: 'Реданы', qty: '2 шт.', price: 3000, visual: true },
       { id: 'keelguard', name: 'Кильгард', qty: '1 шт.', price: 4000, visual: true },
-      { id: 'rails', name: 'Леера на капот', qty: '2 шт.', price: 3000, visual: true },
+      { id: 'kring', name: 'Установка кринолинов', qty: '2 шт.', price: 10000 },
+      { id: 'kring_hatch', name: 'Люки в кринолины', qty: '2 шт.', price: 7000, visual: true, needs: 'kring', needsText: 'Сначала добавьте кринолины' },
       { id: 'capot_plate', name: 'Усиление капота под электроякорь и лебёдку', qty: '1 шт.', price: 3000, inner: true, hint: 'внутри корпуса, подсветим на 3D' },
-      { id: 'seat_plates', name: 'Усиление пластинами ПНД под кресла', qty: '2 шт.', price: 2500, inner: true, hint: 'внутри корпуса, подсветим на 3D', needs: 'seats', needsText: 'Сначала добавьте кресло' },
+      { id: 'rails', name: 'Леера на капот', qty: '2 шт.', price: 3000, visual: true },
+      { id: 'ladder_plate', name: 'Усиление потопчины под лестницу', qty: '1 шт.', price: 1500, inner: true, hint: 'внутри корпуса, подсветим на 3D' },
     ] },
     { title: 'Оснащение', items: [
       { id: 'luvers', name: 'Подготовка под люверсы ходового тента', qty: '1 шт.', price: 5000, visual: true },
-      { id: 'floor_aft', name: 'Пол (фанера / ПНД) в заднем рундуке', qty: '1 шт.', price: 3000, visual: true, hint: 'видно, если открыть люк' },
+      { id: 'echo_tub', name: 'Ванночка под датчик эхолота', qty: '1 шт.', price: 5000, visual: true },
+      { id: 'floor_aft', name: 'Пол фанерный в заднем рундуке', qty: '1 шт.', price: 3000, visual: true, hint: 'видно, если открыть люк' },
       { id: 'floor_anchor', name: 'Пол в якорном рундуке', qty: '1 шт.', price: 1500, visual: true, hint: 'видно, если открыть люк' },
-      { id: 'oars', name: 'Вёсла, уключины и подуключины', qty: '2 шт.', price: 6000, visual: true },
-      { id: 'echo_bracket', name: 'Кронштейн крепления эхолота', qty: '1 шт.', price: 500, visual: true },
+      { id: 'oars', name: 'Вёсла, уключины и подуключины', qty: '2 шт.', price: 8000, visual: true },
+      { id: 'tow', name: 'Крепления для буксира лыжника и ватрушки', qty: '2 шт.', price: 4000 },
+      { id: 'shelf_boxes', name: 'Рундуки в полках и под полкой', qty: '1 шт.', price: 5000, visual: true },
       { id: 'speakers', name: 'Подиум для колонок и магнитолы', qty: '1 шт.', price: 5000, visual: true },
-      { id: 'shelf_boxes', name: 'Рундуки в полках и под полками', qty: '1 шт.', price: 5000, visual: true },
     ] },
     { title: 'Комфорт', items: [
-      { id: 'echo_tub', name: 'Ванночка под датчик эхолота', qty: '1 шт.', price: 5000, visual: true },
-      { id: 'table', name: 'Столик на полку в кокпит', qty: '1 шт.', price: 3000 },
       { id: 'bench_box', name: 'Рундук-лавка передвижная', qty: '1 шт.', price: 15000 },
-      { id: 'ladder_plate', name: 'Усиление потопчины под трап', qty: '1 шт.', price: 1500, inner: true, hint: 'внутри корпуса, подсветим на 3D' },
+      { id: 'sofa_split', name: 'Диван на задний рундук, раздельный', qty: '1 шт.', price: 22000, off: 'sofa_solid' },
+      { id: 'sofa_solid', name: 'Диван на задний рундук, цельный', qty: '1 шт.', price: 18000, off: 'sofa_split' },
+      { id: 'console', name: 'Консоль моно «Парус»', qty: '1 шт.', price: 10000, note3d: 'Консоль моно: 3D-вид добавим позже, в смете она учтена' },
     ] },
     { title: 'Дополнительно', items: [
-      { id: 'console', name: 'Консоль моно «Парус R»', qty: '1 шт.', price: 10000, note3d: 'Консоль моно: 3D-вид добавим позже, в смете она учтена' },
-      { id: 'tent_run', name: 'Тент ходовой', qty: '1 шт.', price: 17000, visual: true, off: 'tent_trans' },
-      { id: 'tent_trans', name: 'Тент транспортировочный', qty: '1 шт.', price: 22000, visual: true, off: 'tent_run', hint: 'на 3D закрывает остальные опции' },
+      { id: 'film', name: 'Оклейка бортов плёнкой с 2 сторон', qty: '1 шт.', price: 19000 },
+      { id: 'tent_run', name: 'Тент ходовой', qty: '1 шт.', price: 72000, visual: true, off: 'tent_trans' },
+      { id: 'tent_trans', name: 'Тент транспортировочный', qty: '1 шт.', price: 3000, visual: true, off: 'tent_run', hint: 'на 3D закрывает остальные опции' },
+    ] },
+    { title: 'Прицеп: дополнительно', items: [
+      { id: 'tr_straps', name: 'Автоматические стяжки', qty: '3 шт.', price: 10000, needs: 'trailer', needsText: 'Сначала выберите прицеп' },
+      { id: 'tr_rollers', name: 'Ролики на ложементы', qty: '2 шт.', price: 5000, needs: 'trailer', needsText: 'Сначала выберите прицеп' },
+      { id: 'tr_setup', name: 'Настройка прицепа', qty: '1 шт.', price: 1000, needs: 'trailer', needsText: 'Сначала выберите прицеп' },
     ] },
   ],
-  seat: { price: 6000, bases: [ { id: 'tumba', name: 'Тумба (фанера)', price: 3000 }, { id: 'amort', name: 'Амортстойка', price: 8000 } ] },
-  // моторы и прицеп — цены уточняем у производителя (null — «по запросу»)
-  motors: [ { id: '', name: 'Без мотора', price: 0 }, { id: 'hangkai', name: 'Hangkai T9.9, 2-тактный', price: 165000 }, { id: 'electric', name: 'Электромотор EZ-X10T с румпелем', price: 279000 } ],
-  trailer: { name: 'Прицеп для перевозки', price: null },
+  seat: { price: 6000, bases: [ { id: 'tumba', name: 'Тумба под кресло (фанера)', price: 3000 } ] },
+  // моторы и прицеп — по заказ-наряду производителя
+  motors: [ { id: '', name: 'Без мотора', price: 0 }, { id: 'hangkai', name: 'Ханкай 9.9-20, комплект', price: 175000 }, { id: 'hangkai30', name: 'Ханкай 9.9-30, комплект', price: 195000 }, { id: 'hangkai40', name: 'Ханкай 9.9-40, комплект', price: 223000 } ],
+  trailer: { name: 'Прицеп «Русич 450»', price: 77000 },
 };
