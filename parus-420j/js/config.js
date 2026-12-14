@@ -4,6 +4,8 @@ window.BOAT_CONFIG = {
   brand: 'Парус', slogan: 'Наши лодки',
   // заявки с конструктора — на почту производителя (FormSubmit); контакты показываются в окне заявки
   leadEmail: 'nahilodkiparus@mail.ru', leadMax: '+7 917 515-12-12',
+  leadMaxUrl: '',   // личная ссылка MAX вида https://max.ru/u/… (в приложении: Контакты → + → Пригласить по ссылке) — появится кнопка «Написать в MAX»
+  leadCc: '',       // копия заявок на вторую почту, например 'parus4545lodki@gmail.com'
   // Google Таблица цен (Файл → Поделиться → Опубликовать в интернете → CSV); пусто — цены ниже
   pricesUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTmt1K7tiP9eU3hs_0icG-gcpbBo3NAqCKV_YK_6s4hrUTpKDCutio47Pz5hoQg1O8FSutv9cPqtK5V/pub?gid=2071165877&single=true&output=csv',
   model: { id: '420j', engine: 'p420j', name: 'Парус 420 J', type: 'с консолью', size: '4,2 м · 3–4 человека · до 350 кг', note: 'Корпус из ПНД: днище 8 мм, борта 6 мм. Мотор до 10 л.с. Ветровое остекление, кокпит 2 м. Вес лодки 140 кг.', basePrice: 210000, oldPrice: 249000,

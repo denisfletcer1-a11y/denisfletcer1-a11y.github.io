@@ -4,6 +4,8 @@ window.BOAT_CONFIG = {
   brand: 'Парус', slogan: 'Наши лодки',
   // заявки с конструктора — на почту производителя (FormSubmit); контакты показываются в окне заявки
   leadEmail: 'nahilodkiparus@mail.ru', leadMax: '+7 917 515-12-12',
+  leadMaxUrl: '',   // личная ссылка MAX вида https://max.ru/u/… (в приложении: Контакты → + → Пригласить по ссылке) — появится кнопка «Написать в MAX»
+  leadCc: '',       // копия заявок на вторую почту, например 'parus4545lodki@gmail.com'
   // Google Таблица цен (Файл → Поделиться → Опубликовать в интернете → CSV); пусто — цены ниже
   pricesUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTmt1K7tiP9eU3hs_0icG-gcpbBo3NAqCKV_YK_6s4hrUTpKDCutio47Pz5hoQg1O8FSutv9cPqtK5V/pub?gid=2071165877&single=true&output=csv',
   model: { id: '420r', engine: 'p420r', name: 'Парус 420 R', type: 'румпельная', size: '4,24 × 1,53 м · высота борта 645 мм', note: 'Корпус из ПНД. Открытая румпельная лодка без консолей: кокпит 1,78 м с боковыми полками, носовая банка-рундук. 3D — по чертежу производителя.', basePrice: 175000,

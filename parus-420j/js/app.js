@@ -164,13 +164,16 @@
   const checkPhone = () => { const d = phone.value.replace(/\D/g, ''); phone.setCustomValidity(d.length >= 10 && d.length <= 12 ? '' : 'Введите номер полностью, например +7 900 123-45-67'); };
   phone.addEventListener('input', checkPhone); checkPhone();
   // заявка уходит на почту производителя через FormSubmit (formsubmit.co); при сбое — показываем контакты
-  if (C.leadEmail || C.leadMax) $('#leadContacts').innerHTML = 'Или напишите нам: ' + [C.leadEmail && `<a href="mailto:${C.leadEmail}">${C.leadEmail}</a>`, C.leadMax && `MAX ${C.leadMax}`].filter(Boolean).join(' · ');
+  // контакты в окне заявки: почта, MAX (личная ссылка max.ru/u/… — если задана в config, иначе номер с набором)
+  const tel = C.leadMax ? 'tel:' + C.leadMax.replace(/[^\d+]/g, '') : '';
+  if (C.leadEmail || C.leadMax) $('#leadContacts').innerHTML = 'Или напишите нам: ' + [C.leadEmail && `<a href="mailto:${C.leadEmail}">${C.leadEmail}</a>`,
+    C.leadMaxUrl ? `<a href="${C.leadMaxUrl}" target="_blank" rel="noopener">Написать в MAX</a>` : C.leadMax && `MAX <a href="${tel}">${C.leadMax}</a>`].filter(Boolean).join(' · ');
   $('#leadForm').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target, btn = f.querySelector('button[type=submit]'), p = price();
     if (!C.leadEmail) { dlg.close(); toast('Спасибо! Менеджер свяжется с вами'); return; }
     btn.disabled = true; btn.textContent = 'Отправляем…';
-    const data = { _subject: 'Заявка с конструктора: ' + C.model.name, _template: 'table', _captcha: 'false',
+    const data = { _subject: 'Заявка с конструктора: ' + C.model.name, _template: 'table', _captcha: 'false', ...(C.leadCc ? { _cc: C.leadCc } : {}),
       'Имя': f.elements['name'].value, 'Телефон': f.elements['phone'].value, 'Модель': C.model.name,
       'Комплектация': p.rows.map(r => '• ' + r[0] + ' — ' + (r[1] == null ? 'по запросу' : r[1] ? rub(r[1]) : 'в базе')).join('\n'),
       'Итого': rub(p.sum), 'Ссылка на комплектацию': location.href };
