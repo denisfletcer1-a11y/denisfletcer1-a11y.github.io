@@ -1,6 +1,8 @@
 // Панель конструктора: опции, зависимости, цена, ссылка на комплектацию, смета PDF, заявка.
 (async function () {
   'use strict';
+  // встроен блоком (iframe) на страницу nashilodki.com — прячем свой логотип, у сайта своя шапка
+  try { if (window.self !== window.top) document.documentElement.classList.add('embed'); } catch (e) { document.documentElement.classList.add('embed'); }
   await window.BOAT_PRICES;   // цены из Google Таблицы (js/prices.js), если она подключена
   const C = window.BOAT_CONFIG, $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const rub = v => v.toLocaleString('ru-RU') + ' ₽';
