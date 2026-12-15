@@ -129,7 +129,7 @@
   $('#hatchList').addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (b) { const i = +b.dataset.h, opening = !boat?.hatchList()[i]?.open; boat?.toggleHatch(i); if (opening) boat?.focusHatch?.(i); } });
   hatchUi();
   // сцена: студия / на воде / закат
-  $$('.envs button').forEach(b => b.onclick = () => { boat?.setEnv(b.dataset.env); $$('.envs button').forEach(x => x.classList.toggle('on', x === b)); if (b.dataset.env !== 'studio') { $('#trNo').click(); } });
+  $$('.envs button').forEach(b => b.onclick = () => { boat?.setEnv(b.dataset.env); $$('.envs button').forEach(x => x.classList.toggle('on', x === b)); /* прицеп на воде просто не показывается (3D), из комплектации и цены не убираем */ });
   $$('#views button').forEach(b => b.onclick = () => { boat?.view(b.dataset.view); $$('#views button').forEach(x => x.classList.toggle('on', x === b)); });
   function mode(id, on) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); }
   $('#mAuto').onclick = () => { const on = boat ? boat.setAutoRotate(!$('#mAuto').classList.contains('on')) : false; mode('#mAuto', on); };
