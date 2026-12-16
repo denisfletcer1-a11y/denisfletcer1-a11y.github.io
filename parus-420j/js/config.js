@@ -48,7 +48,7 @@ window.BOAT_CONFIG = {
     { title: 'Дополнительно', items: [
       { id: 'film', name: 'Оклейка бортов плёнкой с 2 сторон', qty: '1 шт.', price: 19000 },
       { id: 'tent_run', name: 'Тент ходовой', qty: '1 шт.', price: 72000, visual: true, off: 'tent_trans' },
-      { id: 'tent_trans', name: 'Тент транспортировочный', qty: '1 шт.', price: 3000, visual: true, off: 'tent_run', hint: 'на 3D закрывает остальные опции' },
+      { id: 'tent_trans', name: 'Тент транспортировочный', qty: '1 шт.', price: 22000, visual: true, off: 'tent_run', hint: 'на 3D закрывает остальные опции' },
     ] },
     { title: 'Прицеп: дополнительно', items: [
       { id: 'tr_straps', name: 'Автоматические стяжки', qty: '3 шт.', price: 10000, needs: 'trailer', needsText: 'Сначала выберите прицеп' },
