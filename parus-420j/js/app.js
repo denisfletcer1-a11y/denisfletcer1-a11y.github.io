@@ -7,7 +7,7 @@
   const C = window.BOAT_CONFIG, $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const rub = v => v.toLocaleString('ru-RU') + ' ₽';
   const allItems = C.groups.flatMap(g => g.items);
-  const S = { color: C.colors[0].id, graphics: 'text', film: 'red', opts: new Set(), seats: 0, tumbas: 0, motor: '', trailer: false };
+  const S = { color: C.colors[0].id, graphics: 'text', film: 'blue', opts: new Set(), seats: 0, tumbas: 0, motor: '', trailer: false };
   const can = id => allItems.some(i => i.id === id && i.st === 'opt');   // можно ли выбрать опцию на этой модели
 
   // ссылка на комплектацию: #c=graphite&o=a,b&s=2&b=tumba,amort&m=20&t=1
