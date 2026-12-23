@@ -7,24 +7,28 @@
   const C = window.BOAT_CONFIG, $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const rub = v => v.toLocaleString('ru-RU') + ' ₽';
   const allItems = C.groups.flatMap(g => g.items);
-  const S = { color: C.colors[0].id, graphics: 'text', opts: new Set(), seats: 0, seatBase: ['tumba', 'tumba'], motor: '', trailer: false };
+  const S = { color: C.colors[0].id, graphics: 'text', film: 'red', opts: new Set(), seats: 0, tumbas: 0, motor: '', trailer: false };
+  const can = id => allItems.some(i => i.id === id && i.st === 'opt');   // можно ли выбрать опцию на этой модели
 
   // ссылка на комплектацию: #c=graphite&o=a,b&s=2&b=tumba,amort&m=20&t=1
   function readHash() {
     const p = new URLSearchParams(location.hash.slice(1));
     if (p.get('c') && C.colors.some(c => c.id === p.get('c'))) S.color = p.get('c');
-    if (p.get('o')) p.get('o').split(',').forEach(id => allItems.some(i => i.id === id) && S.opts.add(id));
+    if (p.get('o')) p.get('o').split(',').forEach(id => can(id) && S.opts.add(id));
     if (p.get('s')) S.seats = Math.max(0, Math.min(2, +p.get('s') || 0));
-    if (p.get('b')) S.seatBase = p.get('b').split(',').map(x => (x === 'amort' ? 'amort' : 'tumba')).concat(['tumba', 'tumba']).slice(0, 2);
-    if (p.get('m') && C.motors.some(m => m.id === p.get('m'))) S.motor = p.get('m');
+    if (p.get('tb')) S.tumbas = Math.max(0, Math.min(2, +p.get('tb') || 0)); else if (p.get('b')) S.tumbas = S.seats;   // b= — старые ссылки: тумба шла вместе с креслом
+    if (p.get('m') && C.motors.some(m => m.id === p.get('m') && !m.blocked)) S.motor = p.get('m');
     if (p.get('t')) S.trailer = p.get('t') === '1';
-    if (C.graphics.length && p.get('g') && C.graphics.some(g => g.id === p.get('g'))) S.graphics = p.get('g');
+    if (p.get('g') && C.graphics.some(g => g.id === p.get('g'))) S.graphics = p.get('g');
+    if (p.get('f') && C.films.some(f => f.id === p.get('f'))) S.film = p.get('f');
+    if (S.graphics === 'film') S.opts.add('film'); else if (C.films.length && S.opts.has('film')) S.graphics = 'film';
+    allItems.forEach(i => { if (i.off && S.opts.has(i.id)) S.opts.delete(i.off); });
   }
   function writeHash() {
     const p = new URLSearchParams(); p.set('c', S.color);
     if (S.opts.size) p.set('o', [...S.opts].join(','));
-    if (S.seats) { p.set('s', S.seats); p.set('b', S.seatBase.slice(0, S.seats).join(',')); }
-    if (S.motor) p.set('m', S.motor); if (S.trailer) p.set('t', '1'); if (S.graphics !== 'text') p.set('g', S.graphics);
+    if (S.seats) p.set('s', S.seats); if (S.tumbas) p.set('tb', S.tumbas);
+    if (S.motor) p.set('m', S.motor); if (S.trailer) p.set('t', '1'); if (S.graphics !== 'text') p.set('g', S.graphics); if (S.graphics === 'film') p.set('f', S.film);
     history.replaceState(null, '', '#' + p.toString());
   }
 
@@ -32,11 +36,11 @@
   $('#mName').textContent = C.model.name; $('#mType').textContent = C.model.type; $('#mSize').textContent = C.model.size; $('#mNote').textContent = C.model.note;
   $('#title').textContent = C.model.name;
   $('#lineup').innerHTML = C.lineup.map(m => `<button type="button" class="lu${m.active ? ' on' : ''}${m.img ? ' img' : ''}" ${m.active || m.href ? '' : 'disabled'} ${m.href && !m.active ? `data-href="${m.href}"` : ''}>${m.img ? `<img src="${m.img}" alt="" loading="lazy"${m.active || m.href ? '' : ' class="dim"'}>` : ''}<b>${m.name}</b><span>${m.price ? rub(m.price) : 'цена по запросу'}</span>${m.active || m.href ? (m.tag ? `<small>${m.tag}</small>` : '') : '<small>3D после чертежа</small>'}</button>`).join('');
-  $('#lineup').addEventListener('click', e => { const b = e.target.closest('button[data-href]'); if (b) location.href = b.dataset.href; });
+  $('#lineup').addEventListener('click', e => { const b = e.target.closest('button[data-href]'); if (b) location.href = b.dataset.href + location.hash; });   // выбранные опции переходят на другую модель, несовместимые отсеет readHash
   $('#mBase').innerHTML = C.model.base.map(x => `<li>${x}</li>`).join('');
+  $('#mSpecs').innerHTML = C.model.specs.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
   $('#mPrice').innerHTML = C.model.basePrice ? rub(C.model.basePrice) + (C.model.oldPrice ? ` <s>${rub(C.model.oldPrice)}</s>` : '') : 'цена по запросу';
   if (!C.seat) $('#sMinus').closest('.blk').hidden = true;
-  if (!C.graphics.length) { $('#gfx').closest('.blk').hidden = true; S.graphics = 'none'; }
   if (C.motorNote) $('#mtNote').textContent = C.motorNote;
 
   // ---- цвета ----
@@ -45,31 +49,49 @@
   $('#colors').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.color = b.dataset.c; update(); } });
 
   // ---- опции ----
-  $('#groups').innerHTML = C.groups.map((g, gi) => `<section class="blk"><h2><i>0${gi + 1}</i>${g.title}</h2>${g.items.map(i => `<button type="button" class="opt" data-o="${i.id}" aria-pressed="false"><b>${i.name}</b><span class="sw" aria-hidden="true"></span><small><span class="pr">${i.price == null ? 'по запросу' : '+' + rub(i.price)}</span> · ${i.qty}${i.visual ? ' · <span class="eye">видно на 3D</span>' : ''}${i.hint ? ' · ' + i.hint : ''}<span class="need"></span></small></button>`).join('')}</section>`).join('');
+  const infoBtn = (k, n) => `<button type="button" class="inf" data-i="${k}" aria-label="Подробнее: ${n}" title="Подробнее">i</button>`;
+  const optBtn = i => { const std = i.st === 'std', off = i.st === 'ask' || i.st === 'no';
+    return `<div class="optw"><button type="button" class="opt${std ? ' std' : ''}" data-o="${i.id}" aria-pressed="${std}" ${std || off ? 'disabled' : ''}><b>${i.name}</b><span class="sw" aria-hidden="true"></span><small>${std ? '<span class="inb">Входит в базовую комплектацию</span>' : `<span class="pr">${i.price == null ? 'по запросу' : '+' + rub(i.price)}</span> · ${i.qty}${off ? ` · <span class="need">${i.stText}</span>` : `${i.visual ? ' · <span class="eye">видно на 3D</span>' : ''}${i.hint ? ' · ' + i.hint : ''}<span class="need"></span>`}`}</small></button>${infoBtn(i.id, i.name)}</div>`; };
+  $('#groups').innerHTML = C.groups.map((g, gi) => `<section class="blk"><h2><i>0${gi + 1}</i>${g.title}</h2>${g.items.map(optBtn).join('')}</section>`).join('');
   $('#groups').addEventListener('click', e => {
     const b = e.target.closest('.opt'); if (!b || b.disabled) return;
     const id = b.dataset.o, it = allItems.find(i => i.id === id);
-    if (S.opts.has(id)) { S.opts.delete(id); allItems.filter(x => x.needs === id).forEach(x => S.opts.delete(x.id)); }
-    else { S.opts.add(id); if (it.off) S.opts.delete(it.off); }
+    if (S.opts.has(id)) { S.opts.delete(id); allItems.filter(x => x.needs === id).forEach(x => S.opts.delete(x.id)); if (id === 'film' && C.films.length) S.graphics = 'text'; }
+    else { S.opts.add(id); if (it.off) S.opts.delete(it.off); if (id === 'film' && C.films.length) S.graphics = 'film'; }
     update(); if (S.opts.has(id)) show(id);
   });
+  // ---- подсказки «i»: фото и пояснение, саму опцию не переключают ----
+  const infoOf = k => k === 'seat' ? { ...C.seat, qty: '1 шт.', real: true } : k === 'tumba' ? { ...C.tumba, name: C.seat.bases[0].name, price: C.seat.bases[0].price, qty: '1 шт.', real: true } : k === 'trailer' ? { ...C.trailer, qty: '1 шт.', real: true } : allItems.find(i => i.id === k);
+  const inf = $('#info'); $('#infoClose').onclick = () => inf.close(); inf.addEventListener('click', e => { if (e.target === inf) inf.close(); });
+  document.addEventListener('click', e => { const b = e.target.closest('.inf'); if (!b) return; const i = infoOf(b.dataset.i); if (!i) return;
+    $('#infoName').textContent = i.name; $('#infoText').textContent = i.info || ''; const im = $('#infoImg'), cap = $('#infoCap');
+    im.hidden = cap.hidden = !i.photo; if (i.photo) { im.src = i.photo; im.alt = i.name; cap.textContent = i.real ? 'Фото производителя' : 'Изображение из 3D-конструктора'; im.onerror = () => { im.hidden = cap.hidden = true; }; }
+    $('#infoPrice').textContent = i.st === 'std' ? 'Входит в базовую комплектацию' : (i.price == null ? 'Цена по запросу' : rub(i.price)) + ' · ' + i.qty + (i.stText ? ' · ' + i.stText : ''); inf.showModal?.(); });
   // ---- кресла ----
-  $('#sMinus').onclick = () => { S.seats = Math.max(0, S.seats - 1); if (!S.seats) S.opts.delete('seat_plates'); update(); };
+  $('#sMinus').onclick = () => { S.seats = Math.max(0, S.seats - 1); update(); };
   $('#sPlus').onclick = () => { S.seats = Math.min(2, S.seats + 1); update(); show('seats'); };
-  $('#seatBases').addEventListener('click', e => { const b = e.target.closest('button[data-sb]'); if (b) { S.seatBase[+b.dataset.i] = b.dataset.sb; update(); } });
+  $('#tMinus').onclick = () => { S.tumbas = Math.max(0, S.tumbas - 1); update(); };
+  $('#tPlus').onclick = () => { S.tumbas = Math.min(2, S.tumbas + 1); update(); show('tumbas'); };
+  const seatP = C.seat.price, tumP = C.seat.bases[0].price;
+  $('#sPrice').textContent = seatP == null ? 'по запросу' : '+' + rub(seatP) + ' / шт.'; $('#tPrice').textContent = tumP == null ? 'по запросу' : '+' + rub(tumP) + ' / шт.';
   // ---- мотор и прицеп ----
-  $('#motors').innerHTML = C.motors.map(m => `<button type="button" data-m="${m.id}">${m.name}${m.price ? ' · ' + rub(m.price) : ''}</button>`).join('');
+  $('#motors').innerHTML = C.motors.map(m => `<button type="button" data-m="${m.id}" ${m.blocked ? `disabled title="Для этой модели — мотор до ${C.model.motorLimit} л.с."` : ''}>${m.name}${m.price ? ' · ' + rub(m.price) : ''}${m.blocked ? ' · мощнее допустимого' : ''}</button>`).join('');
   $('#motors').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.motor = b.dataset.m; update(); if (S.motor) show('motor'); } });
-  $('#gfx').innerHTML = C.graphics.map(g => `<button type="button" data-g="${g.id}">${g.name}</button>`).join('');
-  $('#gfx').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.graphics = b.dataset.g; update(); boat?.view('side'); $$('#views button').forEach(x => x.classList.toggle('on', x.dataset.view === 'side')); } });   // графика на борту — показываем борт
+  const sideView = () => { boat?.view('side'); $$('#views button').forEach(x => x.classList.toggle('on', x.dataset.view === 'side')); };   // графика на борту — показываем борт
+  const filmP = allItems.find(i => i.id === 'film').price;
+  $('#gfx').innerHTML = C.graphics.map(g => `<button type="button" data-g="${g.id}">${g.name}${g.id === 'film' && filmP ? ' · +' + rub(filmP) : ''}</button>`).join('');
+  $('#gfx').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.graphics = b.dataset.g; if (C.films.length) S.graphics === 'film' ? S.opts.add('film') : S.opts.delete('film'); update(); sideView(); } });
+  $('#films').innerHTML = C.films.map(f => `<button type="button" data-f="${f.id}"><i style="background:${f.hex}"></i>${f.name}</button>`).join('');
+  $('#films').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.film = b.dataset.f; S.graphics = 'film'; S.opts.add('film'); update(); sideView(); } });
+  $('#trYes').textContent = 'Русич 450' + (C.trailer.price ? ' · +' + rub(C.trailer.price) : '');
   $('#trNo').onclick = () => { S.trailer = false; update(); }; $('#trYes').onclick = () => { S.trailer = true; update(); show('trailer'); };
 
   function price() {
     let sum = 0; const rows = [];
     rows.push([C.model.name + ' (' + C.model.type + '). В базе: ' + C.model.base.join(', '), C.model.basePrice || null]);
     if (C.model.basePrice) sum += C.model.basePrice;
-    allItems.forEach(i => { if (S.opts.has(i.id)) { sum += i.price || 0; rows.push([i.name + ' (' + i.qty + ')', i.price ?? null]); } });
-    for (let k = 0; k < S.seats; k++) { const b = C.seat.bases.find(x => x.id === S.seatBase[k]); const sp = C.seat.price == null || b.price == null ? null : C.seat.price + b.price; sum += sp || 0; rows.push(['Кресло ' + (k + 1) + ' + ' + b.name.toLowerCase(), sp]); }
+    allItems.forEach(i => { if (S.opts.has(i.id)) { sum += i.price || 0; rows.push([i.name + (i.id === 'film' && C.films.length ? ', рисунок «' + C.films.find(f => f.id === S.film).name.toLowerCase() + '»' : '') + ' (' + i.qty + ')', i.price ?? null]); } });
+    for (const [n, name, pr] of [[S.seats, C.seat.name, seatP], [S.tumbas, C.seat.bases[0].name, tumP]]) if (n) { rows.push([name + ' (' + n + ' шт.)', pr == null ? null : pr * n]); sum += (pr || 0) * n; }
     if (S.motor) { const m = C.motors.find(x => x.id === S.motor); rows.push(['Мотор: ' + m.name, m.price]); if (m.price) sum += m.price; }
     if (S.trailer) { rows.push([C.trailer.name, C.trailer.price]); if (C.trailer.price) sum += C.trailer.price; }
     return { sum, rows };
@@ -81,20 +103,21 @@
     if (!boat?.focus) return;
     const it = allItems.find(i => i.id === id), ok = boat.focus(id);
     if (ok) { $$('#views button').forEach(x => x.classList.remove('on')); if (it?.inner) toast('Усиление внутри корпуса — подсвечено на 3D'); }
-    else if (it) toast(it.note3d || '«' + it.name + '» на 3D не показывается, в смете учтено');
+    else if (it) toast(it.note3d || '«' + it.name + '» добавлено в смету');
   };
   function update() {
     // кнопки
     $$('#colors button').forEach(b => b.setAttribute('aria-checked', b.dataset.c === S.color));
     $$('.opt').forEach(b => {
-      const it = allItems.find(i => i.id === b.dataset.o);
+      const it = allItems.find(i => i.id === b.dataset.o); if (it.st !== 'opt') return;
       const blocked = it.needs && (it.needs === 'seats' ? !S.seats : it.needs === 'trailer' ? !S.trailer : !S.opts.has(it.needs));
       if (blocked) S.opts.delete(it.id);
       b.disabled = !!blocked; b.querySelector('.need').textContent = blocked ? ' · ' + it.needsText : '';
       b.setAttribute('aria-pressed', S.opts.has(it.id));
     });
     $('#sCnt').textContent = S.seats;
-    $('#seatBases').innerHTML = Array.from({ length: S.seats }, (_, k) => `<div class="sb"><p>Основание кресла ${k + 1}</p><div class="chips">${C.seat.bases.map(b => `<button type="button" data-sb="${b.id}" data-i="${k}" class="${S.seatBase[k] === b.id ? 'on' : ''}">${b.name}${b.price == null ? '' : ' +' + rub(b.price)}</button>`).join('')}</div></div>`).join('');
+    $('#tCnt').textContent = S.tumbas; $('#seatNote').hidden = !(S.seats > S.tumbas);
+    $('#films').hidden = S.graphics !== 'film'; $$('#films button').forEach(b => b.classList.toggle('on', b.dataset.f === S.film));
     $$('#motors button').forEach(b => b.classList.toggle('on', b.dataset.m === S.motor));
     $('#engine').disabled = !S.motor; if (!S.motor && typeof eng !== 'undefined' && eng) { eng = false; engUi(); }
     $$('#gfx button').forEach(b => b.classList.toggle('on', b.dataset.g === S.graphics));
@@ -106,22 +129,22 @@
     const unknown = [!C.model.basePrice && 'лодки', (allItems.some(i => S.opts.has(i.id) && i.price == null) || (S.seats && C.seat.price == null)) && 'опций', S.motor && !C.motors.find(m => m.id === S.motor).price && 'мотора', S.trailer && !C.trailer.price && 'прицепа'].filter(Boolean);
     $('#tnote').textContent = unknown.length ? '+ цена ' + unknown.join(', ') + ' — по запросу' : 'Итоговая стоимость комплектации';
     $('#comp').innerHTML = p.rows.map(r => `<li>${r[0]} — ${r[1] == null ? 'по запросу' : r[1] ? rub(r[1]) : 'в базе'}</li>`).join('');
-    const n = S.opts.size + S.seats + (S.motor ? 1 : 0) + (S.trailer ? 1 : 0);
-    $('#summary').textContent = (S.graphics === 'none' ? 'Без графики · ' : 'С графикой · ') + (n ? 'опций: ' + n : 'базовая комплектация') + (S.motor ? ' · ' + C.motors.find(m => m.id === S.motor).name.split(',')[0] : '') + (S.trailer ? ' · на прицепе' : '');
+    const n = S.opts.size + S.seats + S.tumbas + (S.motor ? 1 : 0) + (S.trailer ? 1 : 0);
+    $('#summary').textContent = (n ? 'опций: ' + n : 'базовая комплектация') + (S.motor ? ' · ' + C.motors.find(m => m.id === S.motor).name.split(',')[0] : '') + (S.trailer ? ' · на прицепе' : '');
     // 3D
-    if (boat) boat.apply({ graphics: S.graphics, color: C.colors.find(c => c.id === S.color).hex, opts: [...S.opts], seats: S.seats, seatBase: S.seatBase, motor: S.motor, trailer: S.trailer });
+    if (boat) boat.apply({ graphics: S.graphics, color: C.colors.find(c => c.id === S.color).hex, opts: [...S.opts], seats: S.seats, tumbas: S.tumbas, film: S.film, motor: S.motor, trailer: S.trailer });
     writeHash();
   }
 
   // ---- 3D ----
   const view = $('#view'), hint = $('#hint');
-  boat = window.Boat3D && Boat3D.createBoat(view, {
+  try { boat = window.Boat3D && Boat3D.createBoat(view, {
     model: C.model.engine,
     onHatch: (open, all) => { $('#hatchState').textContent = open ? (open === all ? 'Все открыты' : 'Открыто: ' + open + ' из ' + all) : 'Все закрыты'; hatchUi(); },
     onAutoRotate: on => { mode('#mAuto', on); },
     onHover: t => { hint.textContent = t || 'Нажмите на люк или дверцу на лодке, чтобы открыть'; hint.classList.toggle('act', !!t); },
-  });
-  if (boat) requestAnimationFrame(() => view.classList.add('ready')); else $('#load').textContent = '3D недоступно в этом браузере';
+  }); } catch (err) { console.warn('3D', err); boat = null; }
+  if (boat) requestAnimationFrame(() => view.classList.add('ready')); else { view.classList.add('no3d'); $('#load').innerHTML = '<b>3D не поддерживается этим браузером</b>Комплектацию, цену, смету и заявку можно собрать и без него — в списке опций. Чтобы увидеть лодку в 3D, откройте страницу в свежей версии Chrome, Яндекс Браузера или Safari.'; $('#hOpen').closest('.blk').hidden = true; }
   function hatchUi() {
     if (!boat) return;
     $('#hatchList').innerHTML = boat.hatchList().map((x, i) => `<button type="button" data-h="${i}" class="${x.open ? 'on' : ''}" aria-pressed="${x.open}">${x.label}</button>`).join('');

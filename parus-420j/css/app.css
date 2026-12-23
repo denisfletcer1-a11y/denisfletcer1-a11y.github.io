@@ -339,3 +339,33 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline-color
 .embed .vh h1 { font-size: clamp(22px, 2.6vw, 32px); }
 .embed body { background: #fff; }
 @media (max-width: 560px) { .embed .vh { top: 58px; } .embed .vh h1 { font-size: 20px; } }   /* узкая встройка: название под кнопками сцен */
+
+/* ---------- правки 23.12: подсказки «i», штатные позиции, характеристики, рисунки оклейки ---------- */
+.optw { display: grid; grid-template-columns: minmax(0, 1fr) 34px; gap: 6px; align-items: stretch; margin-bottom: 6px; }
+.optw .opt { margin-bottom: 0; }
+.inf { width: 34px; min-height: 40px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--acc); font: italic 700 15px Georgia, serif; }
+.inf:hover { border-color: var(--acc); background: #f2f5f8; }
+.opt.std:disabled { opacity: 1; cursor: default; background: #f2f7f4; border-color: #cfe5d8; }
+.opt.std .inb { color: var(--ok); font-weight: 700; }
+.opt.std[aria-pressed="true"] .sw, .opt.std:disabled .sw { background: var(--ok); opacity: .75; }
+.opt:disabled:not(.std) { opacity: .62; }
+.chips button:disabled { opacity: .5; cursor: not-allowed; }
+.films { margin-top: 8px; }
+.films[hidden] { display: none; }
+.films i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+.specs { margin-top: 10px; font-size: 13px; }
+.specs summary { cursor: pointer; font-weight: 700; color: var(--acc); }
+.specs table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.specs td { padding: 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.specs td:last-child { text-align: right; font-weight: 700; padding-left: 10px; white-space: nowrap; }
+.info { width: min(480px, 94vw); max-height: 92vh; }
+.info img { display: block; width: 100%; max-height: 46vh; object-fit: contain; background: #f2f5f8; border-radius: 12px; margin-top: 8px; }
+.info img[hidden] { display: none; }
+.info small { display: block; color: var(--mut); font-size: 11.5px; margin: 5px 0 10px; }
+.info p { font-size: 14.5px; line-height: 1.5; color: var(--tx); }
+.info .tbtns { align-items: center; justify-content: space-between; }
+.info .tbtns b { font-size: 14px; }
+.no3d .load { max-width: 420px; padding: 0 20px; text-align: center; line-height: 1.5; opacity: 1; }
+.no3d .load b { display: block; margin-bottom: 6px; }
+.no3d .tools, .no3d .hint, .no3d .envs { display: none; }
+.lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
