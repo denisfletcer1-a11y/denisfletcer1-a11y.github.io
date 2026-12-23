@@ -34,16 +34,13 @@ window.BOAT_PRICES = (function () {
     (C.motors || []).forEach(m => { if (m.id && has('motor:' + m.id)) m.price = map['motor:' + m.id]; });
     if (C.trailer && has('trailer')) C.trailer.price = map.trailer;
   }
-  // Google отвечает за 1–5 с. Последний ответ храним в браузере: при повторном заходе цены сразу из него,
-  // а свежая таблица подгружается в фоне (для следующего захода). Первый заход ждёт таблицу до 8 с.
+  // Google отвечает за 1–8 с, поэтому страница его НЕ ждёт: сразу показываем последние известные цены
+  // (сохранённые в браузере, а на первом заходе — из каталога), свежие подставляются, как только придут.
   const KEY = 'boatPrices:' + url;
   let cached = null; try { cached = localStorage.getItem(KEY); } catch (e) {}
-  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
-  const fresh = fetch(url, { signal: ctl.signal, cache: 'no-store' }).then(r => (r.ok ? r.text() : Promise.reject(r.status)))
-    .then(t => { try { localStorage.setItem(KEY, t); } catch (e) {} return t; }).finally(() => clearTimeout(timer));
-  if (cached) {   // есть сохранённые цены: ждём свежую таблицу не дольше 1,5 с, иначе берём сохранённые
-    const quick = new Promise(res => setTimeout(() => res(cached), 1500));
-    return Promise.race([fresh.catch(() => cached), quick]).then(t => apply(parseCSV(t)));
-  }
-  return fresh.then(t => apply(parseCSV(t))).catch(e => console.warn('Таблица цен недоступна, цены из config.js', e));
+  if (cached) try { apply(parseCSV(cached)); } catch (e) { cached = null; }
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+  return fetch(url, { signal: ctl.signal, cache: 'no-store' }).then(r => (r.ok ? r.text() : Promise.reject(r.status)))
+    .then(t => { const rows = parseCSV(t); if (!rows.some(r => (r[1] || '').trim() === 'base')) throw new Error('не таблица цен'); try { localStorage.setItem(KEY, t); } catch (e) {} apply(rows); return true; })   // true — цены обновлены
+    .catch(e => { console.warn('Таблица цен недоступна, показаны последние известные цены', e); return false; }).finally(() => clearTimeout(timer));
 })();

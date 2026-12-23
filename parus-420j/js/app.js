@@ -1,9 +1,8 @@
 // Панель конструктора: опции, зависимости, цена, ссылка на комплектацию, смета PDF, заявка.
-(async function () {
+(function () {
   'use strict';
   // встроен блоком (iframe) на страницу nashilodki.com — прячем свой логотип, у сайта своя шапка
   try { if (window.self !== window.top) document.documentElement.classList.add('embed'); } catch (e) { document.documentElement.classList.add('embed'); }
-  await window.BOAT_PRICES;   // цены из Google Таблицы (js/prices.js), если она подключена
   const C = window.BOAT_CONFIG, $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const rub = v => v.toLocaleString('ru-RU') + ' ₽';
   const allItems = C.groups.flatMap(g => g.items);
@@ -35,11 +34,11 @@
   // ---- модель ----
   $('#mName').textContent = C.model.name; $('#mType').textContent = C.model.type; $('#mSize').textContent = C.model.size; $('#mNote').textContent = C.model.note;
   $('#title').textContent = C.model.name;
-  $('#lineup').innerHTML = C.lineup.map(m => `<button type="button" class="lu${m.active ? ' on' : ''}${m.img ? ' img' : ''}" ${m.active || m.href ? '' : 'disabled'} ${m.href && !m.active ? `data-href="${m.href}"` : ''}>${m.img ? `<img src="${m.img}" alt="" loading="lazy"${m.active || m.href ? '' : ' class="dim"'}>` : ''}<b>${m.name}</b><span>${m.price ? rub(m.price) : 'цена по запросу'}</span>${m.active || m.href ? (m.tag ? `<small>${m.tag}</small>` : '') : '<small>3D после чертежа</small>'}</button>`).join('');
+  const paintLineup = () => { $('#lineup').innerHTML = C.lineup.map(m => `<button type="button" class="lu${m.active ? ' on' : ''}${m.img ? ' img' : ''}" ${m.active || m.href ? '' : 'disabled'} ${m.href && !m.active ? `data-href="${m.href}"` : ''}>${m.img ? `<img src="${m.img}" alt="" loading="lazy"${m.active || m.href ? '' : ' class="dim"'}>` : ''}<b>${m.name}</b><span>${m.price ? rub(m.price) : 'цена по запросу'}</span>${m.active || m.href ? (m.tag ? `<small>${m.tag}</small>` : '') : '<small>3D после чертежа</small>'}</button>`).join(''); }; paintLineup();
   $('#lineup').addEventListener('click', e => { const b = e.target.closest('button[data-href]'); if (b) location.href = b.dataset.href + location.hash; });   // выбранные опции переходят на другую модель, несовместимые отсеет readHash
   $('#mBase').innerHTML = C.model.base.map(x => `<li>${x}</li>`).join('');
   $('#mSpecs').innerHTML = C.model.specs.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
-  $('#mPrice').innerHTML = C.model.basePrice ? rub(C.model.basePrice) + (C.model.oldPrice ? ` <s>${rub(C.model.oldPrice)}</s>` : '') : 'цена по запросу';
+  const paintModel = () => { $('#mPrice').innerHTML = C.model.basePrice ? rub(C.model.basePrice) + (C.model.oldPrice ? ` <s>${rub(C.model.oldPrice)}</s>` : '') : 'цена по запросу'; }; paintModel();
   if (!C.seat) $('#sMinus').closest('.blk').hidden = true;
   if (C.motorNote) $('#mtNote').textContent = C.motorNote;
 
@@ -72,21 +71,21 @@
   $('#sPlus').onclick = () => { S.seats = Math.min(2, S.seats + 1); update(); show('seats'); };
   $('#tMinus').onclick = () => { S.tumbas = Math.max(0, S.tumbas - 1); update(); };
   $('#tPlus').onclick = () => { S.tumbas = Math.min(2, S.tumbas + 1); update(); show('tumbas'); };
-  const seatP = C.seat.price, tumP = C.seat.bases[0].price;
-  $('#sPrice').textContent = seatP == null ? 'по запросу' : '+' + rub(seatP) + ' / шт.'; $('#tPrice').textContent = tumP == null ? 'по запросу' : '+' + rub(tumP) + ' / шт.';
+  const seatP = () => C.seat.price, tumP = () => C.seat.bases[0].price;
+  const paintSeat = () => { $('#sPrice').textContent = seatP() == null ? 'по запросу' : '+' + rub(seatP()) + ' / шт.'; $('#tPrice').textContent = tumP() == null ? 'по запросу' : '+' + rub(tumP()) + ' / шт.'; }; paintSeat();
   // ---- мотор и прицеп ----
-  $('#motors').innerHTML = C.motors.map(m => `<button type="button" data-m="${m.id}" ${m.blocked ? `disabled title="Для этой модели — мотор до ${C.model.motorLimit} л.с."` : ''}>${m.name}${m.price ? ' · ' + rub(m.price) : ''}${m.blocked ? ' · мощнее допустимого' : ''}</button>`).join('');
+  const paintMotors = () => { $('#motors').innerHTML = C.motors.map(m => `<button type="button" data-m="${m.id}" ${m.blocked ? `disabled title="Для этой модели — мотор до ${C.model.motorLimit} л.с."` : ''}>${m.name}${m.price ? ' · ' + rub(m.price) : ''}${m.blocked ? ' · мощнее допустимого' : ''}</button>`).join(''); }; paintMotors();
   $('#motors').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.motor = b.dataset.m; update(); if (S.motor) show('motor'); } });
   const sideView = () => { boat?.view('side'); $$('#views button').forEach(x => x.classList.toggle('on', x.dataset.view === 'side')); };   // графика на борту — показываем борт
-  const filmP = allItems.find(i => i.id === 'film').price;
-  $('#gfx').innerHTML = C.graphics.map(g => `<button type="button" data-g="${g.id}">${g.name}${g.id === 'film' && filmP ? ' · +' + rub(filmP) : ''}</button>`).join('');
+  const filmP = () => allItems.find(i => i.id === 'film').price;
+  const paintGfx = () => { $('#gfx').innerHTML = C.graphics.map(g => `<button type="button" data-g="${g.id}">${g.name}${g.id === 'film' && filmP() ? ' · +' + rub(filmP()) : ''}</button>`).join(''); }; paintGfx();
   $('#gfx').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.graphics = b.dataset.g; if (C.films.length) S.graphics === 'film' ? S.opts.add('film') : S.opts.delete('film'); update(); S.graphics === 'film' ? showFilm() : sideView(); } });
   // рисунки оклейки: кнопки-картинки в разделе «Графика» и сразу под опцией «Оклейка»; клик сам включает оклейку
   const filmBtns = '<p class="note">Выберите рисунок:</p>' + C.films.map(f => `<button type="button" data-f="${f.id}" aria-label="Оклейка: ${f.name}"><img src="img/film-${f.id}.webp?v=1" alt="" loading="lazy" width="2560" height="384"><span><i style="background:${f.hex}"></i>${f.name}</span></button>`).join('');
   if (C.films.length) { const o = $('.opt[data-o=film]'), d = document.createElement('div'); d.className = 'films'; o?.closest('.optw').after(d); $$('.films').forEach(b => { b.hidden = false; b.innerHTML = filmBtns; }); }
   const showFilm = () => { if (S.opts.has('tent_trans')) toast('Оклейка сейчас под тентом: выключите транспортировочный тент, чтобы её увидеть'); else sideView(); };
   $$('.films').forEach(d => d.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.film = b.dataset.f; S.graphics = 'film'; S.opts.add('film'); update(); showFilm(); } }));
-  $('#trYes').textContent = 'Русич 450' + (C.trailer.price ? ' · +' + rub(C.trailer.price) : '');
+  const paintTrailer = () => { $('#trYes').textContent = 'Русич 450' + (C.trailer.price ? ' · +' + rub(C.trailer.price) : ''); }; paintTrailer();
   $('#trNo').onclick = () => { S.trailer = false; update(); }; $('#trYes').onclick = () => { S.trailer = true; update(); show('trailer'); };
 
   function price() {
@@ -94,7 +93,7 @@
     rows.push([C.model.name + ' (' + C.model.type + '). В базе: ' + C.model.base.join(', '), C.model.basePrice || null]);
     if (C.model.basePrice) sum += C.model.basePrice;
     allItems.forEach(i => { if (S.opts.has(i.id)) { sum += i.price || 0; rows.push([i.name + (i.id === 'film' && C.films.length ? ', рисунок «' + C.films.find(f => f.id === S.film).name.toLowerCase() + '»' : '') + ' (' + i.qty + ')', i.price ?? null]); } });
-    for (const [n, name, pr] of [[S.seats, C.seat.name, seatP], [S.tumbas, C.seat.bases[0].name, tumP]]) if (n) { rows.push([name + ' (' + n + ' шт.)', pr == null ? null : pr * n]); sum += (pr || 0) * n; }
+    for (const [n, name, pr] of [[S.seats, C.seat.name, seatP()], [S.tumbas, C.seat.bases[0].name, tumP()]]) if (n) { rows.push([name + ' (' + n + ' шт.)', pr == null ? null : pr * n]); sum += (pr || 0) * n; }
     if (S.motor) { const m = C.motors.find(x => x.id === S.motor); rows.push(['Мотор: ' + m.name, m.price]); if (m.price) sum += m.price; }
     if (S.trailer) { rows.push([C.trailer.name, C.trailer.price]); if (C.trailer.price) sum += C.trailer.price; }
     return { sum, rows };
@@ -213,4 +212,9 @@
   });
 
   readHash(); update();
+  // свежие цены из Google Таблицы пришли позже — подставляем, выбор клиента не трогаем
+  window.BOAT_PRICES?.then(ok => { if (!ok) return;
+    paintLineup(); paintModel(); paintSeat(); paintMotors(); paintGfx(); paintTrailer();
+    $$('.opt').forEach(b => { const i = allItems.find(x => x.id === b.dataset.o), e = b.querySelector('.pr'); if (e && i) e.textContent = i.price == null ? 'по запросу' : '+' + rub(i.price); });
+    update(); });
 })();
