@@ -2,7 +2,7 @@
 // Здесь меняются названия, цены по умолчанию, подсказки и доступность. Цены из Google Таблицы важнее цен в этом файле.
 // Доступность по моделям (only): 'opt' — можно выбрать, 'std' — входит в базу, 'no' — не ставится, 'ask' — по согласованию с менеджером.
 (function () {
-  const C = window.BOAT_CONFIG, me = C.model.id, ph = n => 'img/opt/' + n + '.webp?v=2';
+  const C = window.BOAT_CONFIG, me = C.model.id, ph = n => 'img/opt/' + n + '.webp?v=3';
   const ASK = 'Для этой модели — по согласованию с менеджером';
   const G = [
     { title: 'Конструкция и усиление', items: [
@@ -38,10 +38,10 @@
     { title: 'Прицеп: дополнительно', items: [
       { id: 'tr_straps', name: 'Автоматические стяжки', qty: '3 шт.', price: 10000, visual: true, needs: 'trailer', needsText: 'Сначала выберите прицеп', info: 'Самонатягивающиеся ремни, которые прижимают лодку к прицепу.' },
       { id: 'tr_rollers', name: 'Ролики на ложементы', qty: '2 шт.', price: 5000, visual: true, needs: 'trailer', needsText: 'Сначала выберите прицеп', info: 'Ролики на концах ложементов: лодку легче спускать на воду и затаскивать обратно.' },
-      { id: 'tr_setup', name: 'Настройка прицепа', qty: '1 шт.', price: 1000, needs: 'trailer', needsText: 'Сначала выберите прицеп', note3d: 'Настройка прицепа — это услуга, на 3D её не видно. В смете учтена', info: 'Регулировка ложементов и носового упора под вашу лодку. Это услуга, на 3D её не видно.' },
+      { id: 'tr_setup', photo: 'trailer', name: 'Настройка прицепа', qty: '1 шт.', price: 1000, needs: 'trailer', needsText: 'Сначала выберите прицеп', note3d: 'Настройка прицепа — это услуга, на 3D её не видно. В смете учтена', info: 'Регулировка ложементов и носового упора под вашу лодку. Это услуга, на 3D её не видно.' },
     ] },
   ];
-  G.forEach(g => g.items.forEach(i => { i.st = (i.only && i.only[me]) || 'opt'; i.stText = i.st === 'ask' ? ASK : i.st === 'no' ? i.noText || 'На эту модель не ставится' : ''; i.photo = i.photo ? ph(i.photo) : i.visual ? ph('r_' + i.id) : ''; i.real = !/\/r_/.test(i.photo); }));
+  G.forEach(g => g.items.forEach(i => { i.st = (i.only && i.only[me]) || 'opt'; i.stText = i.st === 'ask' ? ASK : i.st === 'no' ? i.noText || 'На эту модель не ставится' : ''; i.photo = i.photo ? ph(i.photo) : i.visual || i.inner ? ph('r_' + i.id) : ''; i.real = !/\/r_/.test(i.photo); }));
   C.groups = G;
   C.graphics = [{ id: 'none', name: 'Без наклейки' }, { id: 'text', name: 'Название модели + логотип' }, { id: 'film', name: 'Оклейка бортов с двух сторон' }];
   C.films = [{ id: 'orange', name: 'Оранжевый', hex: '#ef7f04' }, { id: 'blue', name: 'Синий', hex: '#2f9fd6' }, { id: 'red', name: 'Красный', hex: '#df2c1f' }];   // макеты заказчика: img/film-*.webp
@@ -50,6 +50,7 @@
   C.tumba = { photo: ph('tumba'), info: 'Ящик из фанеры под кресло: поднимает сиденье на удобную высоту, внутри можно хранить вещи.' };
   C.motors = [{ id: '', name: 'Без мотора', price: 0 }, { id: 'hangkai', name: 'Hangkai 9.9–20, комплект', price: 175000, hp: 20 }, { id: 'hangkai30', name: 'Hangkai 9.9–30, комплект', price: 195000, hp: 30 }, { id: 'hangkai40', name: 'Hangkai 9.9–40, комплект', price: 223000, hp: 40 }];
   C.motors.forEach(m => { m.blocked = !!m.hp && C.model.motorLimit && m.hp > C.model.motorLimit; });
+  C.motorInfo = { name: 'Подвесной мотор Hangkai', photo: ph('r_motor'), real: false, noPrice: 'Цена — на кнопке мотора', info: 'Бензиновый подвесной мотор на транец. Цена указана за комплект. Моторы мощнее допустимого для выбранной модели заблокированы. На 3D показан общий вид мотора.' };
   C.trailer = { name: 'Прицеп «Русич 450»', price: 77000, photo: ph('trailer'), info: 'Оцинкованный прицеп с двумя ложементами, лебёдкой, носовым упором и опорным колесом.' };
   // линейка производителя (утверждённые цены)
   C.lineup = [['420j', '420 J', 210000, 'index.html', 'p420j', ''], ['420dc', '420 DC', 210000, 'p420dc.html', 'p420dc', ''], ['420dcf', '420 DCF', 220000, 'p420dcf.html', 'p420dcf', 'новинка'], ['420r', '420 R', 175000, 'p420r.html', 'p420r', 'румпель']]

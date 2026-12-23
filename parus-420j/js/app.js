@@ -60,12 +60,12 @@
     update(); if (S.opts.has(id)) id === 'film' && C.films.length ? showFilm() : show(id);
   });
   // ---- подсказки «i»: фото и пояснение, саму опцию не переключают ----
-  const infoOf = k => k === 'seat' ? { ...C.seat, qty: '1 шт.', real: true } : k === 'tumba' ? { ...C.tumba, name: C.seat.bases[0].name, price: C.seat.bases[0].price, qty: '1 шт.', real: true } : k === 'trailer' ? { ...C.trailer, qty: '1 шт.', real: true } : allItems.find(i => i.id === k);
+  const infoOf = k => k === 'motor' ? { ...C.motorInfo, price: (C.motors.find(m => m.id === S.motor) || {}).price || null, name: S.motor ? 'Мотор ' + C.motors.find(m => m.id === S.motor).name : C.motorInfo.name, qty: 'комплект' } : k === 'seat' ? { ...C.seat, qty: '1 шт.', real: true } : k === 'tumba' ? { ...C.tumba, name: C.seat.bases[0].name, price: C.seat.bases[0].price, qty: '1 шт.', real: true } : k === 'trailer' ? { ...C.trailer, qty: '1 шт.', real: true } : allItems.find(i => i.id === k);
   const inf = $('#info'); $('#infoClose').onclick = () => inf.close(); inf.addEventListener('click', e => { if (e.target === inf) inf.close(); });
   document.addEventListener('click', e => { const b = e.target.closest('.inf'); if (!b) return; const i = infoOf(b.dataset.i); if (!i) return;
     $('#infoName').textContent = i.name; $('#infoText').textContent = i.info || ''; const im = $('#infoImg'), cap = $('#infoCap');
     im.hidden = cap.hidden = !i.photo; if (i.photo) { im.src = i.photo; im.alt = i.name; cap.textContent = i.real ? 'Фото производителя' : 'Изображение из 3D-конструктора'; im.onerror = () => { im.hidden = cap.hidden = true; }; }
-    $('#infoPrice').textContent = i.st === 'std' ? 'Входит в базовую комплектацию' : (i.price == null ? 'Цена по запросу' : rub(i.price)) + ' · ' + i.qty + (i.stText ? ' · ' + i.stText : ''); inf.showModal?.(); });
+    $('#infoPrice').textContent = i.st === 'std' ? 'Входит в базовую комплектацию' : (i.price == null ? i.noPrice || 'Цена по запросу' : rub(i.price)) + ' · ' + i.qty + (i.stText ? ' · ' + i.stText : ''); inf.showModal?.(); });
   // ---- кресла ----
   $('#sMinus').onclick = () => { S.seats = Math.max(0, S.seats - 1); update(); };
   $('#sPlus').onclick = () => { S.seats = Math.min(2, S.seats + 1); update(); show('seats'); };
