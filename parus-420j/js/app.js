@@ -58,7 +58,7 @@
     const id = b.dataset.o, it = allItems.find(i => i.id === id);
     if (S.opts.has(id)) { S.opts.delete(id); allItems.filter(x => x.needs === id).forEach(x => S.opts.delete(x.id)); if (id === 'film' && C.films.length) S.graphics = 'text'; }
     else { S.opts.add(id); if (it.off) S.opts.delete(it.off); if (id === 'film' && C.films.length) S.graphics = 'film'; }
-    update(); if (S.opts.has(id)) show(id);
+    update(); if (S.opts.has(id)) id === 'film' && C.films.length ? showFilm() : show(id);
   });
   // ---- подсказки «i»: фото и пояснение, саму опцию не переключают ----
   const infoOf = k => k === 'seat' ? { ...C.seat, qty: '1 шт.', real: true } : k === 'tumba' ? { ...C.tumba, name: C.seat.bases[0].name, price: C.seat.bases[0].price, qty: '1 шт.', real: true } : k === 'trailer' ? { ...C.trailer, qty: '1 шт.', real: true } : allItems.find(i => i.id === k);
@@ -80,9 +80,12 @@
   const sideView = () => { boat?.view('side'); $$('#views button').forEach(x => x.classList.toggle('on', x.dataset.view === 'side')); };   // графика на борту — показываем борт
   const filmP = allItems.find(i => i.id === 'film').price;
   $('#gfx').innerHTML = C.graphics.map(g => `<button type="button" data-g="${g.id}">${g.name}${g.id === 'film' && filmP ? ' · +' + rub(filmP) : ''}</button>`).join('');
-  $('#gfx').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.graphics = b.dataset.g; if (C.films.length) S.graphics === 'film' ? S.opts.add('film') : S.opts.delete('film'); update(); sideView(); } });
-  $('#films').innerHTML = C.films.map(f => `<button type="button" data-f="${f.id}"><i style="background:${f.hex}"></i>${f.name}</button>`).join('');
-  $('#films').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.film = b.dataset.f; S.graphics = 'film'; S.opts.add('film'); update(); sideView(); } });
+  $('#gfx').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.graphics = b.dataset.g; if (C.films.length) S.graphics === 'film' ? S.opts.add('film') : S.opts.delete('film'); update(); S.graphics === 'film' ? showFilm() : sideView(); } });
+  // рисунки оклейки: кнопки-картинки в разделе «Графика» и сразу под опцией «Оклейка»; клик сам включает оклейку
+  const filmBtns = '<p class="note">Выберите рисунок:</p>' + C.films.map(f => `<button type="button" data-f="${f.id}" aria-label="Оклейка: ${f.name}"><img src="img/film-${f.id}.webp?v=1" alt="" loading="lazy" width="2560" height="384"><span><i style="background:${f.hex}"></i>${f.name}</span></button>`).join('');
+  if (C.films.length) { const o = $('.opt[data-o=film]'), d = document.createElement('div'); d.className = 'films'; o?.closest('.optw').after(d); $$('.films').forEach(b => { b.hidden = false; b.innerHTML = filmBtns; }); }
+  const showFilm = () => { if (S.opts.has('tent_trans')) toast('Оклейка сейчас под тентом: выключите транспортировочный тент, чтобы её увидеть'); else sideView(); };
+  $$('.films').forEach(d => d.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.film = b.dataset.f; S.graphics = 'film'; S.opts.add('film'); update(); showFilm(); } }));
   $('#trYes').textContent = 'Русич 450' + (C.trailer.price ? ' · +' + rub(C.trailer.price) : '');
   $('#trNo').onclick = () => { S.trailer = false; update(); }; $('#trYes').onclick = () => { S.trailer = true; update(); show('trailer'); };
 
@@ -117,7 +120,7 @@
     });
     $('#sCnt').textContent = S.seats;
     $('#tCnt').textContent = S.tumbas; $('#seatNote').hidden = !(S.seats > S.tumbas);
-    $('#films').hidden = S.graphics !== 'film'; $$('#films button').forEach(b => b.classList.toggle('on', b.dataset.f === S.film));
+    $$('.films button').forEach(b => { const on = S.graphics === 'film' && b.dataset.f === S.film; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $$('#motors button').forEach(b => b.classList.toggle('on', b.dataset.m === S.motor));
     $('#engine').disabled = !S.motor; if (!S.motor && typeof eng !== 'undefined' && eng) { eng = false; engUi(); }
     $$('#gfx button').forEach(b => b.classList.toggle('on', b.dataset.g === S.graphics));
