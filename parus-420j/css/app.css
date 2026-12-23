@@ -375,3 +375,10 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline-color
 .no3d .load b { display: block; margin-bottom: 6px; }
 .no3d .tools, .no3d .hint, .no3d .envs { display: none; }
 .lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* цвет обивки: шесть вариантов с подписью */
+.colors.uph { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 6px 0 4px; }
+.colors.uph button { width: auto; height: auto; min-height: 46px; border-radius: 10px; display: flex; align-items: center; gap: 8px; padding: 7px 9px; background: #fff; text-align: left; cursor: pointer; }
+.colors.uph button:hover { border-color: var(--acc); }
+.colors.uph button[aria-checked="true"] { border-color: var(--acc); box-shadow: 0 0 0 1.5px var(--acc); }
+.colors.uph button i { flex: none; width: 26px; height: 26px; border: 1px solid rgba(0, 0, 0, .18); box-shadow: none; }
+.colors.uph button span { position: static; transform: none; margin: 0; white-space: normal; font-size: 12.5px; line-height: 1.2; font-weight: 600; color: var(--tx); }

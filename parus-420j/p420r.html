@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Конструктор лодки «Парус 420 R» в 3D">
 <meta property="og:description" content="Соберите комплектацию: оборудование, кресла, мотор, прицеп. Цена и смета сразу.">
-<meta property="og:image" content="https://denisfletcer1-a11y.github.io/parus-420j/img/og-p420r.jpg">
+<meta property="og:image" content="https://denisfletcer1-a11y.github.io/parus-420j/img/og-p420r.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,7 +18,7 @@
 <link rel="preload" href="assets/p420r.glb?v=9" as="fetch" crossorigin><link rel="preload" href="assets/motor.glb?v=3" as="fetch" crossorigin>
 <link rel="preconnect" href="https://docs.google.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20">
+<link rel="stylesheet" href="css/app.css?v=21">
 </head>
 <body>
 <div class="app">
@@ -84,21 +84,25 @@
         <p class="note">Или нажмите на кружок прямо на лодке.</p>
       </section>
       <section class="blk">
-        <h2>Кресла и тумбы</h2>
+        <h2>Мебель: кресла, тумбы, диваны</h2>
         <div class="optw"><div class="row-q"><span>Кресло капитана / пассажира <em id="sPrice"></em></span><div class="cnt"><button type="button" id="sMinus" aria-label="Меньше кресел">−</button><output id="sCnt">0</output><button type="button" id="sPlus" aria-label="Больше кресел">+</button></div></div><button type="button" class="inf" data-i="seat" aria-label="Подробнее: кресло" title="Подробнее">i</button></div>
         <div class="optw"><div class="row-q"><span>Тумба под кресло, фанера <em id="tPrice"></em></span><div class="cnt"><button type="button" id="tMinus" aria-label="Меньше тумб">−</button><output id="tCnt">0</output><button type="button" id="tPlus" aria-label="Больше тумб">+</button></div></div><button type="button" class="inf" data-i="tumba" aria-label="Подробнее: тумба" title="Подробнее">i</button></div>
         <p class="note" id="seatNote" hidden>Кресло обычно ставят на тумбу — добавьте её, если нужна.</p>
+        <div id="sofas"></div>
+        <p class="note"><b>Цвет обивки</b> — один на кресла и диван:</p>
+        <div class="colors uph" id="uph" role="radiogroup" aria-label="Цвет обивки"></div>
       </section>
       <div id="groups"></div>
+      <section class="blk">
+        <h2>Прицеп</h2>
+        <div class="optw"><div class="seg two"><button type="button" id="trNo" class="on">Без прицепа</button><button type="button" id="trYes">Русич 450 · +77 000 ₽</button></div><button type="button" class="inf" data-i="trailer" aria-label="Подробнее: прицеп" title="Подробнее">i</button></div>
+        <div id="trOpts"></div>
+      </section>
       <section class="blk">
         <h2>Мотор</h2>
         <div class="optw"><div class="chips" id="motors"></div><button type="button" class="inf" data-i="motor" aria-label="Подробнее: мотор" title="Подробнее">i</button></div>
         <button type="button" class="btn ghost eng" id="engine" disabled><span class="eng-dot"></span><span id="engT">Запустить мотор</span></button>
         <p class="note" id="mtNote"></p>
-      </section>
-      <section class="blk">
-        <h2>Прицеп</h2>
-        <div class="optw"><div class="seg two"><button type="button" id="trNo" class="on">Без прицепа</button><button type="button" id="trYes">Русич 450 · +77 000 ₽</button></div><button type="button" class="inf" data-i="trailer" aria-label="Подробнее: прицеп" title="Подробнее">i</button></div>
       </section>
     </div>
     <footer class="total">
@@ -131,10 +135,10 @@
 
 <div class="print" id="print"></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="js/config-p420r.js?v=7"></script>
-<script src="js/catalog.js?v=4"></script>
+<script src="js/config-p420r.js?v=8"></script>
+<script src="js/catalog.js?v=5"></script>
 <script src="js/prices.js?v=3"></script>
-<script src="js/boat3d.js?v=43"></script>
-<script src="js/app.js?v=27"></script>
+<script src="js/boat3d.js?v=44"></script>
+<script src="js/app.js?v=28"></script>
 </body>
 </html>
