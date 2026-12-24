@@ -9,13 +9,14 @@
   const S = { color: C.colors[0].id, graphics: 'text', film: 'blue', uph: 'red', opts: new Set(), seats: 0, tumbas: 0, motor: '', trailer: false };
   const can = id => allItems.some(i => i.id === id && i.st === 'opt');   // можно ли выбрать опцию на этой модели
 
+  const seatMax = C.seat?.max ?? 2;
   // ссылка на комплектацию: #c=graphite&o=a,b&s=2&b=tumba,amort&m=20&t=1
   function readHash() {
     const p = new URLSearchParams(location.hash.slice(1));
     if (p.get('c') && C.colors.some(c => c.id === p.get('c'))) S.color = p.get('c');
     if (p.get('o')) p.get('o').split(',').forEach(id => can(id) && S.opts.add(id));
-    if (p.get('s')) S.seats = Math.max(0, Math.min(2, +p.get('s') || 0));
-    if (p.get('tb')) S.tumbas = Math.max(0, Math.min(2, +p.get('tb') || 0)); else if (p.get('b')) S.tumbas = S.seats;   // b= — старые ссылки: тумба шла вместе с креслом
+    if (p.get('s')) S.seats = Math.max(0, Math.min(seatMax, +p.get('s') || 0));
+    if (C.seat?.noTumba) S.tumbas = 0; else if (p.get('tb')) S.tumbas = Math.max(0, Math.min(2, +p.get('tb') || 0)); else if (p.get('b')) S.tumbas = S.seats;   // b= — старые ссылки: тумба шла вместе с креслом
     if (p.get('m') && C.motors.some(m => m.id === p.get('m') && !m.blocked)) S.motor = p.get('m');
     if (p.get('t')) S.trailer = p.get('t') === '1';
     if (p.get('g') && C.graphics.some(g => g.id === p.get('g'))) S.graphics = p.get('g');
@@ -70,8 +71,9 @@
     im.hidden = cap.hidden = !i.photo; if (i.photo) { im.src = i.photo; im.alt = i.name; cap.textContent = i.real ? 'Фото производителя' : 'Изображение из 3D-конструктора'; im.onerror = () => { im.hidden = cap.hidden = true; }; }
     $('#infoPrice').textContent = i.st === 'std' ? 'Входит в базовую комплектацию' : (i.price == null ? i.noPrice || 'Цена по запросу' : rub(i.price)) + ' · ' + i.qty + (i.stText ? ' · ' + i.stText : ''); inf.showModal?.(); });
   // ---- кресла ----
+  if (C.seat?.noTumba) { const b = $('#tMinus').closest('.blk'); $('#tMinus').closest('.optw').style.display = 'none'; b.querySelector('h2').textContent = 'Мебель: кресло'; $('#sMinus').closest('.row-q').querySelector('span').firstChild.textContent = C.seat.name + ' '; $('#uph').previousElementSibling.innerHTML = '<b>Цвет обивки кресла:</b>'; }
   $('#sMinus').onclick = () => { S.seats = Math.max(0, S.seats - 1); update(); };
-  $('#sPlus').onclick = () => { S.seats = Math.min(2, S.seats + 1); update(); show('seats'); };
+  $('#sPlus').onclick = () => { S.seats = Math.min(seatMax, S.seats + 1); update(); show('seats'); };
   $('#tMinus').onclick = () => { S.tumbas = Math.max(0, S.tumbas - 1); update(); };
   $('#tPlus').onclick = () => { S.tumbas = Math.min(2, S.tumbas + 1); update(); show('tumbas'); };
   const seatP = () => C.seat.price, tumP = () => C.seat.bases[0].price;
@@ -126,7 +128,7 @@
     });
     $$('#uph button').forEach(b => b.setAttribute('aria-checked', b.dataset.u === S.uph));
     $('#sCnt').textContent = S.seats;
-    $('#tCnt').textContent = S.tumbas; $('#seatNote').hidden = !(S.seats > S.tumbas);
+    $('#tCnt').textContent = S.tumbas; $('#seatNote').hidden = C.seat?.noTumba || !(S.seats > S.tumbas);
     $$('.films button').forEach(b => { const on = S.graphics === 'film' && b.dataset.f === S.film; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $$('#motors button').forEach(b => b.classList.toggle('on', b.dataset.m === S.motor));
     $('#engine').disabled = !S.motor; if (!S.motor && typeof eng !== 'undefined' && eng) { eng = false; engUi(); }
@@ -163,7 +165,7 @@
   hatchUi();
   // сцена: студия / на воде / закат
   $$('.envs button').forEach(b => b.onclick = () => { boat?.setEnv(b.dataset.env); $$('.envs button').forEach(x => x.classList.toggle('on', x === b)); /* прицеп на воде просто не показывается (3D), из комплектации и цены не убираем */ });
-  $$('#views button').forEach(b => b.onclick = () => { boat?.view(b.dataset.view); $$('#views button').forEach(x => x.classList.toggle('on', x === b)); });
+  $$('#views button').forEach(b => b.onclick = () => { if (b.dataset.view === 'bottom') { const st = $('.envs button[data-env="studio"]'); if (st && !st.classList.contains('on')) st.click(); } boat?.view(b.dataset.view); $$('#views button').forEach(x => x.classList.toggle('on', x === b)); });
   function mode(id, on) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); }
   $('#mAuto').onclick = () => { const on = boat ? boat.setAutoRotate(!$('#mAuto').classList.contains('on')) : false; mode('#mAuto', on); };
   $('#mRot').onclick = () => { boat?.setPan(false); mode('#mRot', true); mode('#mPan', false); };

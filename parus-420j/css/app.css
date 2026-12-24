@@ -178,7 +178,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     background: rgba(14, 15, 18, .8); border: 1px solid var(--line); border-radius: 14px; padding: 3px; backdrop-filter: blur(8px);
     overflow-x: auto; scrollbar-width: none; }
   .views, .modes { background: none; border: 0; padding: 0; gap: 0; flex: 0 0 auto; align-self: auto; }
-  .views button[data-view="bow"], .views button[data-view="stern"], #mRot, #mPan, #zIn, #zOut { display: none; }
+  .views button[data-view="bow"], .views button[data-view="stern"], .views button[data-view="bottom"], #mRot, #mPan, #zIn, #zOut { display: none; }
   .views button, .modes button { flex-direction: column; gap: 1px; min-height: 40px; padding: 3px 7px; font-size: 10.5px; font-weight: 600; border-radius: 10px; justify-content: center; }
   .views button::before { content: ""; width: 16px; height: 16px; background: currentColor; opacity: .9;
     -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
@@ -237,7 +237,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 900px) {
   .tools { overflow: hidden; justify-content: stretch; }
   .views, .modes { display: contents; }
-  .tools button:not([hidden]):not(#zIn):not(#zOut):not(#mRot):not(#mPan):not([data-view="bow"]):not([data-view="stern"]) { flex: 1 1 0; min-width: 0; }
+  .tools button:not([hidden]):not(#zIn):not(#zOut):not(#mRot):not(#mPan):not([data-view="bow"]):not([data-view="stern"]):not([data-view="bottom"]) { flex: 1 1 0; min-width: 0; }
   .views button, .modes button { padding: 3px 1px; font-size: clamp(8.5px, 2.55vw, 10.5px); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; }
   #mFull::after, #mShare::after { font-size: clamp(8.5px, 2.55vw, 10.5px); }
   .tools #mDim { flex-grow: 1.6 !important; } .tools button[data-view="iso"] { flex-grow: .7 !important; }
@@ -382,3 +382,6 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline-color
 .colors.uph button[aria-checked="true"] { border-color: var(--acc); box-shadow: 0 0 0 1.5px var(--acc); }
 .colors.uph button i { flex: none; width: 26px; height: 26px; border: 1px solid rgba(0, 0, 0, .18); box-shadow: none; }
 .colors.uph button span { position: static; transform: none; margin: 0; white-space: normal; font-size: 12.5px; line-height: 1.2; font-weight: 600; color: var(--tx); }
+
+/* при быстрых щелчках по кнопкам текст не выделяется синим (Анатолий, 23.12) */
+button, .chips, .tools, .envs, .panel h2 { -webkit-user-select: none; user-select: none; }
