@@ -10,9 +10,11 @@
   const can = id => allItems.some(i => i.id === id && i.st === 'opt');   // можно ли выбрать опцию на этой модели
 
   const seatMax = C.seat?.max ?? 2;
-  // ссылка на комплектацию: #c=graphite&o=a,b&s=2&b=tumba,amort&m=20&t=1
+  // ссылка на комплектацию (кнопка «Ссылка», смета, заявка): #k=1&c=graphite&o=a,b&s=2&m=20&t=1. Без k=1 адрес не читаем: сайт всегда открывается с голой лодкой (Денис, 24.12)
   function readHash() {
     const p = new URLSearchParams(location.hash.slice(1));
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // адрес сразу чистый: после обновления — снова базовая лодка
+    if (p.get('k') !== '1') return;
     if (p.get('c') && C.colors.some(c => c.id === p.get('c'))) S.color = p.get('c');
     if (p.get('o')) p.get('o').split(',').forEach(id => can(id) && S.opts.add(id));
     if (p.get('s')) S.seats = Math.max(0, Math.min(seatMax, +p.get('s') || 0));
@@ -25,13 +27,13 @@
     if (S.graphics === 'film') S.opts.add('film'); else if (C.films.length && S.opts.has('film')) S.graphics = 'film';
     allItems.forEach(i => { if (i.off && S.opts.has(i.id)) S.opts.delete(i.off); });
   }
-  function writeHash() {
-    const p = new URLSearchParams(); p.set('c', S.color);
+  function shareUrl() {
+    const p = new URLSearchParams(); p.set('k', '1'); p.set('c', S.color);
     if (S.opts.size) p.set('o', [...S.opts].join(','));
     if (S.seats) p.set('s', S.seats); if (S.tumbas) p.set('tb', S.tumbas);
     if (S.motor) p.set('m', S.motor); if (S.trailer) p.set('t', '1'); if (S.graphics !== 'text') p.set('g', S.graphics); if (S.graphics === 'film') p.set('f', S.film);
     if (hasUph()) p.set('u', S.uph);
-    history.replaceState(null, '', '#' + p.toString());
+    return location.href.split('#')[0] + '#' + p.toString();
   }
 
   // ---- модель ----
@@ -145,13 +147,13 @@
     $('#summary').textContent = (n ? 'опций: ' + n : 'базовая комплектация') + (S.motor ? ' · ' + C.motors.find(m => m.id === S.motor).name.split(',')[0] : '') + (S.trailer ? ' · на прицепе' : '');
     // 3D
     if (boat) boat.apply({ graphics: S.graphics, color: C.colors.find(c => c.id === S.color).hex, opts: [...S.opts], seats: S.seats, tumbas: S.tumbas, film: S.film, uph: S.uph, motor: S.motor, trailer: S.trailer });
-    writeHash();
   }
 
   // ---- 3D ----
   const view = $('#view'), hint = $('#hint');
   try { boat = window.Boat3D && Boat3D.createBoat(view, {
-    model: C.model.engine,
+    model: C.model.engine, cams: C.cams,
+    onFocus: () => { $$('#views button').forEach(x => x.classList.remove('on')); },
     onHatch: (open, all) => { $('#hatchState').textContent = open ? (open === all ? 'Все открыты' : 'Открыто: ' + open + ' из ' + all) : 'Все закрыты'; hatchUi(); },
     onAutoRotate: on => { mode('#mAuto', on); },
     onHover: t => { hint.textContent = t || 'Нажмите на люк или дверцу на лодке, чтобы открыть'; hint.classList.toggle('act', !!t); },
@@ -179,7 +181,7 @@
   $('#engine').onclick = () => { eng = boat ? boat.setEngine(!eng) : false; engUi(); if (eng) { boat.view('stern'); } };
   $('#hOpen').onclick = () => { boat?.setHatches(true); boat?.view('top'); $$('#views button').forEach(x => x.classList.toggle('on', x.dataset.view === 'top')); }; $('#hClose').onclick = () => boat?.setHatches(false);
   const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2200); };
-  $('#mShare').onclick = () => { navigator.clipboard?.writeText(location.href).then(() => toast('Ссылка на комплектацию скопирована'), () => toast(location.href)); };
+  $('#mShare').onclick = () => { const u = shareUrl(); navigator.clipboard?.writeText(u).then(() => toast('Ссылка на комплектацию скопирована'), () => toast(u)); };
 
   // ---- смета PDF (печать в PDF из браузера) ----
   $('#pdf').onclick = () => {
@@ -188,7 +190,7 @@
     $('#print').innerHTML = `<h2>Смета: ${C.model.name}</h2><p>${C.model.type}, ${C.model.size} · от ${date}</p>${img ? `<img src="${img}" alt="">` : ''}
       <table>${p.rows.map(r => `<tr><td>${r[0]}</td><td>${r[1] == null ? 'по запросу' : r[1] ? rub(r[1]) : 'в базе'}</td></tr>`).join('')}<tr><td><b>${C.model.basePrice ? 'Итого с лодкой' : 'Итого'}</b></td><td><b>${rub(p.sum)}</b></td></tr></table>
       ${unknown ? '<p>Позиции «по запросу» в итог не включены — их стоимость уточнит менеджер.</p>' : ''}
-      <p>Открыть эту комплектацию в 3D на сайте: ${location.href}</p><p>Смета предварительная. Сроки и доставку уточнит менеджер.</p>`;
+      <p>Открыть эту комплектацию в 3D на сайте: ${shareUrl()}</p><p>Смета предварительная. Сроки и доставку уточнит менеджер.</p>`;
     setTimeout(() => window.print(), 100);
   };
   // ---- заявка ----
@@ -211,7 +213,7 @@
     const data = { _subject: 'Заявка с конструктора: ' + C.model.name, _template: 'table', _captcha: 'false', ...(C.leadCc ? { _cc: C.leadCc } : {}),
       'Имя': f.elements['name'].value, 'Телефон': f.elements['phone'].value, 'Модель': C.model.name,
       'Комплектация': p.rows.map(r => '• ' + r[0] + ' — ' + (r[1] == null ? 'по запросу' : r[1] ? rub(r[1]) : 'в базе')).join('\n'),
-      'Итого': rub(p.sum), 'Ссылка на комплектацию': location.href };
+      'Итого': rub(p.sum), 'Ссылка на комплектацию': shareUrl() };
     try {
       const r = await fetch('https://formsubmit.co/ajax/' + C.leadEmail, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
       if (!r.ok) throw new Error(r.status);
@@ -221,6 +223,7 @@
     } finally { btn.disabled = false; btn.textContent = 'Отправить'; }
   });
 
+  window.addEventListener('hashchange', () => { if (new URLSearchParams(location.hash.slice(1)).get('k') === '1') location.reload(); });   // ссылку вставили в уже открытую вкладку
   readHash(); update();
   // свежие цены из Google Таблицы пришли позже — подставляем, выбор клиента не трогаем
   window.BOAT_PRICES?.then(ok => { if (!ok) return;
